@@ -113,22 +113,22 @@ Po významnější změně se hodí přejít přes pár stránek a podívat se, 
 
 Pro důkladnější procházku existuje subagent `ux-visual-once-over` (viz [.claude/CLAUDE.md](../.claude/CLAUDE.md)), který obejde web Playwrightem a vrátí per-stránku pass/fail report.
 
-## Ozvěna na sociální sítě (Mastodon a Nostr)
+## Ozvěna na Nostr
 
-Po každém úspěšném nasazení `main` se pustí workflow **Echo to Mastodon and Nostr**. Přečte živý feed webu a to, co v něm přibylo, ohlásí na nastavené sítě.
+Po každém úspěšném nasazení `main` se pustí workflow **Echo to Nostr**. Přečte živý feed webu a to, co v něm přibylo, ohlásí na Nostr.
 
-**Dokud nejsou nastavené přístupy, neposílá to nikam a jen si to poznamená do logu.** To je jeho stav do chvíle, než se rozhodne, pod jakým účtem web vystupuje — viz [#40](https://github.com/filipaldi/brnosaires/issues/40). Nic z toho nemůže shodit web: deploy je v ten moment dávno hotový.
+**Dokud není nastavený `NOSTR_SECRET_KEY`, neposílá to nikam a jen si to poznamená do logu.** To je jeho stav do chvíle, než vznikne klíč, pod kterým web vystupuje. Nic z toho nemůže shodit web: deploy je v ten moment dávno hotový.
 
 Co byste o tom měli vědět, až se to zapne:
 
-- **Posílá se titulek a odkaz. Nic víc.** Popisek ani obrázek se do textu nepíšou — každá síť si odkaz sama rozbalí do kartičky s titulkem, popiskem a obrázkem, které stránka už deklaruje. Psát to znovu by to ukázalo dvakrát.
+- **Posílá se titulek a odkaz. Nic víc.** Popisek ani obrázek se do textu nepíšou — klient si odkaz sám rozbalí do kartičky s titulkem, popiskem a obrázkem, které stránka už deklaruje. Psát to znovu by to ukázalo dvakrát. Nostr žádný limit na délku nemá, takže se titulek neořezává.
 - **Na Nostr jdou navíc hashtagy `tango`, `milonga`, `brno`.** Ne jako text v příspěvku, ale jako tagy události, podle kterých se na Nostru vyhledává. Nostr nemá nic jako místní časovou osu ani adresář účtů, takže neotagovaný příspěvek uvidí jen ten, kdo daný klíč už sleduje — a nový klíč nesleduje nikdo. Jsou pevné, ne odvozené z článku: kategorie ve feedu jsou složky buildu (`07`, `classes`) a čtenáři neříkají nic. Změnit se dají v `scripts/publish_social.py`, konstanta `NOSTR_HASHTAGS`.
 - **Nejvýš pět příspěvků na jeden běh.** Když vypíšete měsíc milong najednou, půjde jich ven pět a zbytek při dalším nasazení. Nic se neztratí, jen se to rozloží.
 - **Pořadí je od nejbližší akce.** Feed má nahoře nejvzdálenější budoucí akci (řadí se podle `date`), takže by se jinak ohlásilo to nejvzdálenější a to nejbližší by vypadlo — přesně naopak, než dává smysl.
 - **Ohlásí se jen česká verze.** Anglická dvojčata se z feedu vyhazují, jinak by šel každý článek ven dvakrát.
 - **Poprvé se nic nepošle.** První běh si jen zapíše, co ve feedu už je, aby zapnutí nevysypalo třicet starých oznámení do cizí timeline. Ohlásí se až první další článek.
 - **Co už odešlo, se nepošle znovu.** Drží to soubor `.published-feeds.json` v kořeni repa, který workflow commituje zpátky do `main`. **Needitujte ho ručně** — když se z něj něco ztratí, ohlásí se to podruhé.
-- **Když síť selže, zkusí se to příště znovu.** Selhání se nezapíše jako odeslané.
+- **Když odeslání selže, zkusí se to příště znovu.** Selhání se nezapíše jako odeslané. Stav se sleduje per síť, takže pozdější přidání další sítě nemigruje stavový soubor.
 
 Vyzkoušet nanečisto se to dá kdykoliv, nic to neodešle:
 
@@ -136,7 +136,7 @@ Vyzkoušet nanečisto se to dá kdykoliv, nic to neodešle:
 python scripts/publish_social.py --dry-run
 ```
 
-Zapnutí je pak jen doplnění tajemství v repu (Settings → Secrets and variables → Actions): `MASTODON_INSTANCE`, `MASTODON_TOKEN` (potřebuje oprávnění `write:statuses`), `NOSTR_SECRET_KEY` a volitelně proměnná `NOSTR_RELAYS`. Síť bez přístupů se přeskočí, takže jde zapnout jen jedna.
+Zapnutí je pak jen doplnění tajemství v repu (Settings → Secrets and variables → Actions): `NOSTR_SECRET_KEY` a volitelně proměnná `NOSTR_RELAYS`.
 
 ## Soubory v `.well-known/`
 
@@ -160,9 +160,8 @@ Tenhle repozitář je **veřejný**, a veřejné jsou i logy GitHub Actions.
 **Do repa nepatří nikdy — patří do Settings → Secrets and variables → Actions:**
 
 - `NOSTR_SECRET_KEY`
-- `MASTODON_TOKEN`
 
-**U nostrového klíče je to přísnější než u běžného tokenu.** Mastodonový token se dá na instanci zneplatnit a vydat nový. **Nostrový klíč zneplatnit nejde** — neexistuje revokace, obnova hesla ani podpora. Kdo ho má, je vámi, natrvalo. Jediná náprava je identitu opustit a seznam sledujících postavit od nuly.
+**Nostrový klíč zneplatnit nejde** — neexistuje revokace, obnova hesla ani podpora. Kdo ho má, je vámi, natrvalo. Jediná náprava je identitu opustit a seznam sledujících postavit od nuly.
 
 A git historii nesmažete: klíč jednou commitnutý a v dalším commitu „odstraněný" zůstává v historii, ve všech klonech a ve všech forcích. Proto se to nedá opravit, dá se to jen opustit.
 

@@ -1,4 +1,4 @@
-"""The fediverse/Nostr echo. It posts publicly and cannot un-post.
+"""The Nostr echo. It posts publicly and cannot un-post.
 
 So the tests that matter are the ones about not posting: the first-run guard,
 the flood guard, and never announcing the same article twice.
@@ -48,18 +48,13 @@ class Compose(unittest.TestCase):
             {"title": "Milonga u Draka", "url": "https://brnosaires.com/x/"})
         self.assertEqual(text, "Milonga u Draka\n\nhttps://brnosaires.com/x/")
 
-    def test_long_title_is_truncated_to_fit(self):
-        url = "https://brnosaires.com/" + "x" * 40 + "/"
-        text = publish_social.compose({"title": "á" * 900, "url": url})
-        self.assertLessEqual(len(text), publish_social.MASTODON_LIMIT)
-        self.assertIn(url, text)
-        self.assertTrue(text.split("\n")[0].endswith("…"))
-
-    def test_the_url_always_survives(self):
-        # A post whose link got truncated is worse than no post at all.
-        url = "https://brnosaires.com/" + "y" * 480 + "/"
-        text = publish_social.compose({"title": "Nadpis", "url": url})
-        self.assertIn(url, text)
+    def test_no_truncation(self):
+        # The 500-char cap was Mastodon's; Nostr has none. The announcement
+        # is the title and the canonical URL, whole.
+        title = "á" * 900
+        self.assertEqual(
+            publish_social.compose({"title": title, "url": "https://brnosaires.com/x/"}),
+            f"{title}\n\nhttps://brnosaires.com/x/")
 
 
 class _Harness(unittest.TestCase):
@@ -90,18 +85,14 @@ class _Harness(unittest.TestCase):
             published = json.load(handle)["published"]
         return {key: set(value) for key, value in published.items()}
 
-    def run_main(self, mastodon=True, nostr=False, argv=None):
-        def fake_mastodon(text, dry_run, created_at=None):
-            if not mastodon:
+    def run_main(self, nostr=True, argv=None):
+        def fake_nostr(text, dry_run, created_at=None):
+            if not nostr:
                 return None
             self.sent.append(text)
             return True
 
-        def fake_nostr(text, dry_run, created_at=None):
-            return True if nostr else None
-
-        with mock.patch.object(publish_social, "post_mastodon", fake_mastodon), \
-             mock.patch.object(publish_social, "post_nostr", fake_nostr), \
+        with mock.patch.object(publish_social, "post_nostr", fake_nostr), \
              mock.patch.object(publish_social, "log", lambda message: None), \
              mock.patch("sys.argv", ["publish_social.py",
                                      "--feed-url", self.feed_path,
@@ -185,20 +176,8 @@ class Guards(_Harness):
         self.write_feed(3)
         self.run_main()
         self.write_feed(4)
-        self.assertEqual(self.run_main(mastodon=False), 0)
+        self.assertEqual(self.run_main(nostr=False), 0)
         self.assertEqual(self.sent, [])
-
-    def test_an_unconfigured_network_does_not_starve_the_per_run_budget(self):
-        # Nostr is not configured here. Leaving it pending kept every entry
-        # "fresh" forever, so the five slots went to entries that had nothing
-        # left to do and the ones behind them were never announced.
-        self.write_feed(1)
-        self.run_main()
-        self.write_feed(9)
-        self.run_main()
-        self.run_main()
-        self.assertEqual(sorted(t.split("\n")[0] for t in self.sent),
-                         sorted(f"Akce {n}" for n in range(2, 10)))
 
 
 class Failure(_Harness):
@@ -215,53 +194,16 @@ class Failure(_Harness):
             calls.append(text)
             return len(calls) > 1  # fails the first time, succeeds after
 
-        with mock.patch.object(publish_social, "post_mastodon", flaky), \
-             mock.patch.object(publish_social, "post_nostr", lambda t, d, c=None: None), \
+        with mock.patch.object(publish_social, "post_nostr", flaky), \
              mock.patch.object(publish_social, "log", lambda message: None), \
              mock.patch("sys.argv", ["publish_social.py", "--feed-url",
                                      self.feed_path, "--state", self.state]):
             publish_social.main()
-            self.assertNotIn("Mastodon", self.read_state()[self.ENTRY_2],
+            self.assertNotIn("Nostr", self.read_state()[self.ENTRY_2],
                              "a failed send was recorded as delivered")
             publish_social.main()
         self.assertEqual(len(calls), 2, "the failed entry was not retried")
-        # Nostr is unconfigured in this harness and is recorded as settled.
-        self.assertIn("Mastodon", self.read_state()[self.ENTRY_2])
-
-    def test_partial_success_is_recorded_per_network(self):
-        # "Mastodon took it, every Nostr relay was down" is a real state.
-        # Collapsing it to "not sent" made the next run post to Mastodon twice.
-        self.write_feed(1)
-        self.run_main()
-        self.write_feed(2)
-        mastodon_calls = []
-
-        def mastodon(text, dry_run, created_at=None):
-            mastodon_calls.append(text)
-            return True
-
-        nostr_up = {"value": False}
-
-        def nostr(text, dry_run, created_at=None):
-            return nostr_up["value"]
-
-        def run():
-            with mock.patch.object(publish_social, "post_mastodon", mastodon), \
-                 mock.patch.object(publish_social, "post_nostr", nostr), \
-                 mock.patch.object(publish_social, "log", lambda message: None), \
-                 mock.patch("sys.argv", ["publish_social.py", "--feed-url",
-                                         self.feed_path, "--state", self.state]):
-                publish_social.main()
-
-        run()   # Nostr's relays are all down
-        self.assertEqual(self.read_state()[self.ENTRY_2], {"Mastodon"})
-        run()   # still down: nothing repeats on Mastodon
-        self.assertEqual(self.read_state()[self.ENTRY_2], {"Mastodon"})
-
-        nostr_up["value"] = True
-        run()   # back up: only the Nostr half is retried
-        self.assertEqual(len(mastodon_calls), 1, "posted to Mastodon more than once")
-        self.assertEqual(self.read_state()[self.ENTRY_2], {"Mastodon", "Nostr"})
+        self.assertIn("Nostr", self.read_state()[self.ENTRY_2])
 
     def test_dry_run_never_writes_state(self):
         self.write_feed(2)

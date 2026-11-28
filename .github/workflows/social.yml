@@ -1,4 +1,4 @@
-name: Echo to Mastodon and Nostr
+name: Echo to Nostr
 
 # Runs after a successful deploy, and reads the LIVE feed rather than a local
 # build: nothing gets announced that a reader cannot already open.
@@ -48,8 +48,6 @@ jobs:
 
       - name: Publish
         env:
-          MASTODON_INSTANCE: ${{ secrets.MASTODON_INSTANCE }}
-          MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
           NOSTR_SECRET_KEY: ${{ secrets.NOSTR_SECRET_KEY }}
           NOSTR_RELAYS: ${{ vars.NOSTR_RELAYS }}
         run: python scripts/publish_social.py

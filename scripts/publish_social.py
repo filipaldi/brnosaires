@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-publish_social.py — echo newly published articles to Mastodon and Nostr.
+publish_social.py — echo newly published articles to Nostr.
 
 The web is the source of truth; these networks are the echo. So this reads the
 site's own Atom feed rather than the content tree: if a post went out, the page
@@ -24,14 +24,11 @@ deployed by the time this runs.
 
 CONFIGURATION (environment, all optional)
 -----------------------------------------
-    MASTODON_INSTANCE   e.g. https://mastodonczech.cz
-    MASTODON_TOKEN      access token with `write:statuses`
     NOSTR_SECRET_KEY    nsec1... or 64 hex chars
     NOSTR_RELAYS        comma-separated wss:// URLs (defaults below)
 
-A network with no credentials is skipped with a log line. With neither
-configured the script is a no-op, which is its state until someone decides
-which account this site posts as.
+With no credentials the script is a no-op, which is its state until the
+site has a Nostr key to post as.
 
 USAGE
 -----
@@ -80,9 +77,6 @@ DEFAULT_RELAYS = ",".join((
 # one subject, so the subject is the same on every post.
 NOSTR_HASHTAGS = ("tango", "milonga", "brno")
 
-# Mastodon's default limit. Leave room for the URL and the separator.
-MASTODON_LIMIT = 500
-
 # Newest first in the feed; never send more than this in one run even if the
 # state file is stale, so a mistake cannot become a flood.
 MAX_PER_RUN = 5
@@ -124,46 +118,11 @@ def compose(entry):
     that matters unfurls the link into a card with the title, description and
     image the page already declares. Repeating that in the post text would show
     it twice.
+
+    No truncation: the 500-char cap was Mastodon's, and Nostr has none — the
+    announcement is the title and the canonical URL, whole.
     """
-    url = entry["url"]
-    room = MASTODON_LIMIT - len(url) - 2
-    if room < 1:
-        # Nothing sensible to say alongside a URL this long; the link is the
-        # payload, so send it alone rather than a post the server will reject.
-        return url
-    title = entry["title"]
-    if len(title) > room:
-        title = title[: room - 1].rstrip() + "…"
-    return f"{title}\n\n{url}"
-
-
-# ---------------------------------------------------------------- mastodon
-
-
-def post_mastodon(text, dry_run, created_at=None):
-    instance = (os.environ.get("MASTODON_INSTANCE") or "").rstrip("/")
-    token = os.environ.get("MASTODON_TOKEN")
-    if not instance or not token:
-        return None  # not configured
-
-    if dry_run:
-        log(f"[dry-run] would POST to {instance}/api/v1/statuses")
-        return True
-
-    payload = json.dumps({"status": text, "language": "cs",
-                          "visibility": "public"}).encode()
-    request = urllib.request.Request(
-        f"{instance}/api/v1/statuses",
-        data=payload,
-        headers={"Authorization": f"Bearer {token}",
-                 "Content-Type": "application/json",
-                 # Same text twice is the same post, not two posts — this makes
-                 # a retry after a timeout safe.
-                 "Idempotency-Key": hashlib.sha256(text.encode()).hexdigest()},
-        method="POST",
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return 200 <= response.status < 300
+    return f"{entry['title']}\n\n{entry['url']}"
 
 
 # ---------------------------------------------------------------- nostr
@@ -408,7 +367,7 @@ def main():
             "The next new article is the first one announced.")
         return 0
 
-    networks = {"Mastodon": post_mastodon, "Nostr": post_nostr}
+    networks = {"Nostr": post_nostr}
     fresh = [e for e in entries
              if (networks.keys() - known.get(e["id"], set()))
              and "bootstrap" not in known.get(e["id"], set())]
@@ -462,8 +421,7 @@ def main():
         save_state(args.state, known, args.dry_run)
 
     if not configured:
-        log("no network is configured (MASTODON_INSTANCE/MASTODON_TOKEN, "
-            "NOSTR_SECRET_KEY) — nothing was sent.")
+        log("no network is configured (NOSTR_SECRET_KEY) — nothing was sent.")
         return 0
 
     save_state(args.state, known, args.dry_run)
