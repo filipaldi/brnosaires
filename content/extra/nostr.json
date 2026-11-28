@@ -1,5 +1,13 @@
 {
   "names": {
     "_": "e63c3012baa7dcea50a067f832fb58e33e842c7b0059e78c93e7580a09f6dee1"
+  },
+  "relays": {
+    "e63c3012baa7dcea50a067f832fb58e33e842c7b0059e78c93e7580a09f6dee1": [
+      "wss://relay.damus.io",
+      "wss://nos.lol",
+      "wss://relay.primal.net",
+      "wss://offchain.pub"
+    ]
   }
 }
