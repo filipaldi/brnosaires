@@ -2,11 +2,14 @@
 title: Milonga at Skleněnka - June
 slug: milonga-na-sklenence-2026-06-06
 date: 2026-06-06 18:00:00
+category: event
 lang: en
 event-type: milonga
 event-start: 2026-06-06 18:00:00
 event-end: 2026-06-06 22:00:00
-event-location: Skleněnka, Kounicova 23, Brno
+event-venue: Skleněnka
+event-street: Kounicova 23
+event-locality: Brno
 preview_image: /images/events/2026/sklenenka.avif
 description: The regular Skleněnka milonga is back after a May break.
 author: Lenka Pláteníková

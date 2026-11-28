@@ -2,11 +2,14 @@
 title: Workshop 2 / Gottfried a Štěky (středně pokročilí)
 slug: vikend-2026-nedele-workshop-2-gottfried-steky
 date: 2026-05-24 14:15:00
+category: event
 event-type: workshop
 event-start: 2026-05-24 14:15:00
 event-end: 2026-05-24 15:30:00
 event-organiser: TangoLab Štěky
-event-location: HEX Gallery, Lidická 63a, Brno
+event-venue: HEX Gallery
+event-street: Lidická 63a
+event-locality: Brno
 description: Workshop pro středně pokročilé s Gottfriedem a Štěky. Brnos Aires Tango víkend 2026.
 author: Filip Paldia
 preview_image: /images/Gottfried-Steky.avif
@@ -18,7 +21,7 @@ Workshop pro středně pokročilé tanečníky.
 Téma: Games in couple on the dance floor, playful creativity - in praktice
 (Taneční hry v páru na parketě - aneb jak vytvořit a předat kreativitu v souladu s hudbou a partnerem - prakticky)
 
-**Lektoři:** Gottfried (Vienna: Studio Sol) + Šteky (Brno: TangoLab)  
+**Lektoři:** Gottfried (Vienna: Studio Sol) + Štěky (Brno: TangoLab)  
 **Úroveň:** Středně pokročilí  
 
 ***CENY***

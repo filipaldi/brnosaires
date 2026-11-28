@@ -44,8 +44,6 @@ STRINGS = {
     "event_location_label": "Venue",
     # Screen readers otherwise announce the venue link as a bare address.
     "open_in_maps": "Open in maps",
-    "person_upcoming_heading": "Upcoming classes and workshops",
-    "person_upcoming_aria": "Upcoming dates taught by this person",
     "skip_to_content": "Skip to content",
     "copied_status": "Link copied to clipboard",
     # localised event-type words (keyed by the raw event-type metadata value)
@@ -58,6 +56,8 @@ STRINGS = {
     # --- category.html ---
     "category_announcement": "Announcements",
     "category_curiosity": "Curiosities",
+    "category_event": "Events",
+    "category_people": "People",
     "pagination_aria": "Pagination",
     "pagination_prev": "← Previous",
     "pagination_next": "Next →",
@@ -90,5 +90,17 @@ STRINGS = {
     "month_page_other_months_label": "Milongas month by month:",
 
     # --- base.html: copy-link confirmation prefix ---
+
+    # --- a repeating event, said out loud on its own page ---
+    "event_every_monday": "every Monday",
+    "event_every_tuesday": "every Tuesday",
+    "event_every_wednesday": "every Wednesday",
+    "event_every_thursday": "every Thursday",
+    "event_every_friday": "every Friday",
+    "event_every_saturday": "every Saturday",
+    "event_every_sunday": "every Sunday",
+    "event_series_from": "from",
+    "event_series_until": "until",
+
     "copied_prefix": "✓ ",
 }

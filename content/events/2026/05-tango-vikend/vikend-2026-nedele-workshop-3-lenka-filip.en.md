@@ -2,12 +2,15 @@
 title: Workshop 3 / Lenka and Filip (beginners)
 slug: vikend-2026-nedele-workshop-3-lenka-filip
 date: 2026-05-24 16:00:00
+category: event
 lang: en
 event-type: workshop
 event-start: 2026-05-24 16:00:00
 event-end: 2026-05-24 17:15:00
 event-organiser: Stolárna Dance Studio
-event-location: Taneční studio Stolárna, Olomoucká 14, Brno
+event-venue: Taneční studio Stolárna
+event-street: Olomoucká 14
+event-locality: Brno
 description: A beginners' workshop with Lenka and Filip. Brnos Aires Tango Weekend 2026.
 author: Lenka Pláteníková
 preview_image: /images/classes/class-lenka-filip.avif

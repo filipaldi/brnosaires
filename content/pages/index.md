@@ -3,7 +3,7 @@ title: Brnos Aires
 date: 2026-01-17 18:00:00
 url: 
 save_as: index.html
-description: Přehledně a aktuálně o argentinském tangu v Brně. Kalendář milong, lekcí a workshopů.
+description: Kde se v Brně tančí milonga? Kalendář milong na tento týden, nejbližší lekce a workshopy argentinského tanga. Vše na jednom místě, vždy aktuální.
 author: Filip Paldia
 preview_image: /images/milonga-hned-vedle.avif
 ---
@@ -22,13 +22,13 @@ Hledáš, kde se v Brně tančí milonga? Mrkni do [kalendáře](/tango-kalendar
 
 <widget-calendar
     start="this-week"
-    filter_by_type="milonga praktika"
+    filter_by_type="milonga praktika neolonga"
     days="7">
 </widget-calendar>
 
 <widget-calendar-link 
     cal_file_name="events" 
-    filter_by_type="milonga praktika workshop"
+    filter_by_type="milonga praktika workshop neolonga"
     filter_by_path="events" 
     label="📆 Odebírej akce do svého kalendáře" 
     label_webcal="Apple" 

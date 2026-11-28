@@ -135,6 +135,9 @@ Zobrazuje filtrované seznamy akcí z [`content/events/`](../content/events/).
 - `card_mode="solid|scaling"` (volitelné) - Režim šířky karty. Výchozí: `solid` (fixní šířka podle tokenu, stejně velká kartička napříč webem). `scaling` = šířka jako zlomek kontejneru (peek další karty jako swipe affordance). Většinou nech `solid`.
 - `card_width="xs|s|m|l"` (volitelné) - Velikost kartičky v rámci zvoleného režimu. V `solid` režimu: token velikosti (`xs` ≈ 180px, `s` ≈ 240px (výchozí), `m` ≈ 320px, `l` ≈ 400px). V `scaling` režimu: zlomek kontejneru (`s` = 50%, `m` = 70% (výchozí), `l` = 90%).
 - `text_size="xs|s|m"` (volitelné) - Velikost textu uvnitř karty. Výchozí: `s`. Mění typografii (velikost písma, řádkování), neovlivňuje layout. Hodí se kombinovat s `card_width` nezávisle (např. malé karty s ještě menším textem: `card_width="xs" text_size="xs"`).
+- `link="true|false"` (volitelné) - Jestli karta proklikává na stránku akce. Výchozí je proklik; `false`/`no`/`0` vyrenderují kartu jako `<div>` bez odkazu (stejná logika jako `link` u `widget-articles`).
+- `hide="organiser location"` (volitelné) - Slova oddělená mezerou, které se v kartě nezobrazí. Podporované: `date`, `organiser`, `location`. Výchozí: nezobrazuje se nic navíc.
+- `description="true"` (volitelné) - Zobrazí v kartě popis akce z metadat `description`. Zapíná se `true`/`yes`/`1`; výchozí je `false` (popis skrytý).
 
 **Filtrování podle data:**
 - `days="7"` = příštích 7 dnů od dneška
@@ -285,7 +288,7 @@ Sjednocený widget pro zobrazení článků filtrovaných podle kategorie. Nahra
 - `slugs="slug1 slug2"` (volitelné) - Seznam slugů článků oddělený mezerou k zobrazení v daném pořadí. Přepisuje `sort` a `limit`.
 - `sort="newest|oldest|title"` (volitelné) - Řazení (výchozí: nejstarší první)
 - `limit="3"` (volitelné) - Omezí počet položek (`"3"`, `"all"`, `"last 3"`)
-- `columns="3"` (volitelné) - Počet sloupců gridu (používá `.el-grid-N`)
+- `columns="3"` (volitelné) - Počet sloupců gridu. S `columns` se karty zabalí do `.el-grid-N`; bez něj zůstávají v `.el-cluster` (flex, počet karet v řadě se řídí jejich šířkou).
 - `metadata="description location"` (volitelné) - Seznam dalších metadat k zobrazení, oddělený mezerou
 - `frame="1x1"` (volitelné) - Poměr stran rámečku náhledového obrázku. Hodnoty: `1x1`, `4x3`, `16x9`, `2x1`, `3x1`. Výchozí: `16x9`. Tolerován i zápis s dvojtečkou (`1:1`).
 
@@ -334,6 +337,9 @@ Sjednocený widget pro zobrazení článků filtrovaných podle kategorie. Nahra
 | `card_mode` | string | Ne | `solid`, `scaling` | Režim šířky karty (výchozí: `solid` — fixní, konzistentní napříč webem). `scaling` = zlomek kontejneru (swipe reel s peek). |
 | `card_width` | string | Ne | `xs`, `s`, `m`, `l` | Velikost karty v rámci `card_mode`. V solid: token velikosti. V scaling: zlomek kontejneru (50/70/90 %). Výchozí: `s` (solid). |
 | `text_size` | string | Ne | `xs`, `s`, `m` | Velikost textu v kartě (výchozí: `s`). Mění typografii, neovlivňuje layout. |
+| `link` | string | Ne | `true`, `false`, `yes`, `no`, `0` | Jestli karta proklikává na stránku akce (výchozí: ano). `false`/`no`/`0` vyrenderují kartu bez odkazu. |
+| `hide` | string | Ne | `date`, `organiser`, `location` | Slova oddělená mezerou, které se v kartě nezobrazí |
+| `description` | string | Ne | `true`, `yes`, `1` | Zobrazit v kartě popis z metadat `description` (výchozí: skryté) |
 
 ### Atributy widget-articles
 
@@ -343,7 +349,7 @@ Sjednocený widget pro zobrazení článků filtrovaných podle kategorie. Nahra
 | `slugs` | string | Ne | `"slug1 slug2 slug3"` | Slugy oddělené mezerou, zobrazí se v daném pořadí (přepíše sort/limit) |
 | `sort` | string | Ne | `newest`, `oldest`, `title` | Řazení (výchozí: oldest) |
 | `limit` | string/integer | Ne | `"3"`, `"all"`, `"last 3"` | Omezení počtu položek |
-| `columns` | string/integer | Ne | `"3"` | Sloupce gridu |
+| `columns` | string/integer | Ne | `"3"` | Sloupce gridu: s `columns` se použije `.el-grid-N`, bez něj `.el-cluster` (flex, počet karet v řadě podle šířky) |
 | `metadata` | string | Ne | `"title description image location"` | Pole k zobrazení, oddělená mezerou (výchozí: `title description`) |
 | `card_size` | string | Ne | `s`, `m`, `l` | Velikost kartičky: malá, střední (výchozí), velká |
 | `link` | string | Ne | `true`, `false`, `yes`, `no`, `0` | Jestli každá kartička linkuje na článek; výchozí je linkování. `false`/`no`/`0` vyrenderují kartičky bez prokliku. |
@@ -368,7 +374,7 @@ Widgety očekávají, že akce použijí standardizovaný formát metadat:
 ### Volitelná pole
 
 - `event-end`: Datum a čas konce akce (formát: `YYYY-MM-DD HH:MM:SS`)
-- `recurrence`: Opakující se akce se ve widgetu kalendáře rozbalí na více instancí. Použij jednoduchou frázi: `recurrence: weekly sunday` (každou neděli), `recurrence: monthly 1 saturday` (první sobota v měsíci). Pro pokročilé použití je podporované i syrové RRULE přes volitelný `event-rrule`.
+- `recurrence`: Opakující se akce se ve widgetu kalendáře rozbalí na více instancí. Hodnota je `weekly` nebo `monthly`; den se bere z `event-start`, konec série z nepovinného `recurrence-until`. Podrobně v [AKCE.md](AKCE.md#pravidelná-lekce-přes-recurrence). Pro pokročilé použití je podporované i syrové RRULE přes volitelný `event-rrule`.
 
 ### Vzor přístupu v šabloně
 
@@ -507,7 +513,7 @@ def _filter_by_category(articles, category):
     return out
 ```
 
-Tohle navazuje na Pelican konfiguraci `ARTICLE_PATHS = ["announcements", "events", "classes", "curiosities", "people"]`, kde se každý podadresář stává kategorií.
+Tohle navazuje na Pelican konfiguraci `ARTICLE_PATHS = ["announcements", "events", "curiosities", "people"]`, kde se každý podadresář stává kategorií.
 
 ### Práce s daty
 

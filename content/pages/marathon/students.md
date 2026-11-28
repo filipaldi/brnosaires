@@ -1,8 +1,8 @@
 ---
-title: Brnos Aires | Students & Young Dancers | 16 – 18 Oct 2026
+title: Brnos Aires | Students & Young Dancers | 15 – 17 Oct 2027
 date: 2026-06-09T10:59:00+00:00
 slug: marathon-students
-description: €30 full pass for full-time students, PhD candidates, and dancers under 26. Brnos Aires Tango Marathon, Brno, 16 – 18 Oct 2026.
+description: €30 full pass for full-time students, PhD candidates, and dancers under 26. Brnos Aires Tango Marathon, Brno, 15 – 17 Oct 2027.
 author: Filip Paldia
 ---
 
@@ -30,7 +30,7 @@ You declare it in the registration form. That's it.
 
 ### What €30 actually gets you
 
-The full marathon. 26 hours of dancing across Friday, Saturday, Sunday. 200 m² of warm wood floor. The TDJs we curated for the main event.
+The full marathon. 24 hours of dancing across Friday, Saturday, Sunday. 200 m² of warm wood floor. The TDJs we curated for the main event.
 
 At the venue, throughout the marathon: seasonal fruit, vegetables, snacks, water, tea, freshly brewed coffee — included.
 

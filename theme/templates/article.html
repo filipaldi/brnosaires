@@ -25,10 +25,12 @@
        though no event in the repo has three teachers to exercise it. #}
     {% set instructors = article.instructors or [] %}
     {% set event_organiser = meta.get('event-organiser') %}
-    {% set event_location = meta.get('event-location') %}
+    {# Venue, street and locality are three fields; `event_place` reads them
+       into the schema.org shape plus `.line`, the one string a reader sees. #}
+    {% set _la = meta | event_place %}
     {% set event_entry = meta.get('entry') %}
     {% set event_url = meta.get('event-url') %}
-    {% if event_type or event_start or event_end or instructors or event_organiser or event_location or event_entry or event_url %}
+    {% if event_type or event_start or event_end or instructors or event_organiser or _la.line or event_entry or event_url %}
     {# localised event-type word; falls back to the raw value when no i18n key exists #}
     {% set _type_key = 'event_type_' ~ (event_type | string | lower) %}
     {% set _type_word = _type_key | t(page_lang) %}
@@ -41,7 +43,12 @@
         {% endif %}
         {% if event_start %}
         <dt>{{ 'event_when_label' | t(page_lang) }}</dt>
+        {% set _repeats = meta | recurrence_line(page_lang) %}
+        {% if _repeats %}
+        <dd>{{ _repeats }}</dd>
+        {% else %}
         <dd><time datetime="{{ event_start | event_iso8601 }}">{{ event_start | format_event_datetime(page_lang) }}</time>{% if event_end %} – <time datetime="{{ event_end | event_iso8601 }}">{{ event_end | format_event_datetime(page_lang) }}</time>{% endif %}</dd>
+        {% endif %}
         {% endif %}
         {% if instructors %}
         <dt>{{ 'event_instructor_label' | t(page_lang) }}</dt>
@@ -49,9 +56,9 @@
         {% endif %}
         {% if event_organiser %}
         <dt>{{ 'event_organiser_label' | t(page_lang) }}</dt>
-        <dd>{{ event_organiser }}</dd>
+        <dd>{{ event_organiser | nbsp_prepositions }}</dd>
         {% endif %}
-        {% if event_location %}
+        {% if _la.line %}
         {# The address opens a map. OpenStreetMap on purpose: it is the only
            target that is provider-neutral and works on iOS, Android and
            desktop alike. A bare `geo:` URI would be the nicer hand-off to a
@@ -59,8 +66,7 @@
            device most likely to be tapping this — it is a dead link.
            The query drops the venue name when a street is known: Nominatim
            pins a street reliably, a venue name only if someone mapped it. #}
-        {% set _la = event_location | event_address %}
-        {% set _map_q = (_la.streetAddress ~ ', ' ~ (_la.addressLocality or 'Brno')) if _la.streetAddress else event_location %}
+        {% set _map_q = (_la.streetAddress ~ ', ' ~ (_la.addressLocality or 'Brno')) if _la.streetAddress else _la.line %}
         <dt>{{ 'event_location_label' | t(page_lang) }}</dt>
         {# No venue name and no street means the value is a bare locality, and
            the link would just drop the visitor on the whole city — a promise
@@ -68,9 +74,9 @@
         {% if _la.name or _la.streetAddress %}
         <dd><a href="https://www.openstreetmap.org/search?query={{ (_map_q ~ ', Czechia') | urlencode }}"
                target="_blank" rel="noopener"
-               aria-label="{{ 'open_in_maps' | t(page_lang) }}: {{ event_location | e }}">{{ event_location | e }}</a></dd>
+               aria-label="{{ 'open_in_maps' | t(page_lang) }}: {{ _la.line | e }}">{{ _la.line | e }}</a></dd>
         {% else %}
-        <dd>{{ event_location | e }}</dd>
+        <dd>{{ _la.line | e }}</dd>
         {% endif %}
         {% endif %}
         {% if event_entry %}
@@ -78,7 +84,7 @@
         <dd>{{ event_entry }}</dd>
         {% endif %}
         {% if event_url %}
-        <dd class="meta-list__full"><a href="{{ event_url }}" rel="noopener" target="_blank">{{ 'event_url_label' | t(page_lang) }}</a></dd>
+        <dd class="meta-list__full"><a href="{{ event_url }}" rel="noopener" target="_blank">{{ 'event_url_label' | t(page_lang) | nbsp_prepositions }}</a></dd>
         {% endif %}
       </dl>
     </header>
@@ -100,7 +106,7 @@
       {% if page_lang == 'en' %}{% for tr in (p.translations or []) if tr.lang == 'en' %}{% set _hub_url.v = tr.url %}{% endfor %}{% endif %}
       {% set _hub.url = _hub_url.v %}
       <p class="text-s color-neutral-3">
-        {{ 'part_of_series' | t(page_lang) }} <a href="{{ _hub_url.v }}">{{ p.title }}</a>
+        {{ 'part_of_series' | t(page_lang) | nbsp_prepositions }} <a href="{{ _hub_url.v }}">{{ p.title | nbsp_prepositions }}</a>
       </p>
       {% endfor %}
     {% endif %}
@@ -108,34 +114,20 @@
     {# First-timer nudge to the beginner/glossary page — only on milonga/praktika events. #}
     {% if event_type in ('milonga', 'praktika', 'neolonga') %}
     {% set _beginner_url = '/en/tango-pro-zacatecniky-brno/' if page_lang == 'en' else '/tango-pro-zacatecniky-brno/' %}
-    <p class="text-s color-neutral-3">{{ 'first_milonga_prompt' | t(page_lang) }} <a href="{{ _beginner_url }}">{{ 'first_milonga_link' | t(page_lang) }}</a></p>
+    <p class="text-s color-neutral-3">{{ 'first_milonga_prompt' | t(page_lang) | nbsp_prepositions }} <a href="{{ _beginner_url }}">{{ 'first_milonga_link' | t(page_lang) }}</a></p>
     {% endif %}
 
     <div class="el-stack stack-xs">
       {{ article.content }}
     </div>
 
-    {# A lecturer's own page answering "when do they next teach?". Populated by
-       plugins/people_links.py from each event's `instructor_slugs:` list, so it is
-       empty on every page that is not a profile. #}
-    {% if article.instructor_events %}
-    <section class="el-stack stack-m" aria-label="{{ 'person_upcoming_aria' | t(page_lang) }}">
-      <h2>{{ 'person_upcoming_heading' | t(page_lang) }}</h2>
-      <div class="calendar" data-card-mode="solid" data-card-width="m" data-text-size="s" data-group-by="none">
-        <section class="week">
-          {% set card_heading_level = 3 %}
-          {% for event in article.instructor_events %}{% include 'components/event_card.html' %}{% endfor %}
-        </section>
-      </div>
-    </section>
-    {% endif %}
   </article>
 </div>
 
 {% if event_start %}
 {# url/@id follow the same canonical rule as base.html: a series instance points at its hub. #}
 {% set _ld_url = _hub.url if _hub.url else article.url %}
-{% set _addr = event_location | event_address %}
+{% set _addr = meta | event_place %}
 {% set _entry = meta.get('entry') %}
 {% set _free = _entry and (_entry | string | lower | trim) in ('zdarma', 'free', '0', '0 kč', 'dobrovolné', 'dobrovolne') %}
 <script type="application/ld+json">
@@ -147,9 +139,12 @@
   "description": {{ ((article.description or article.summary or '') | striptags | truncate(300)) | tojson }},
   "startDate": "{{ event_start | event_iso8601 }}",
   {% if event_end %}"endDate": "{{ event_end | event_iso8601 }}",{% endif %}
+  {% set _schedule = meta | event_schedule %}
+  {% if _schedule %}"eventSchedule": {{ _schedule | tojson }},
+  {% endif %}
   "eventStatus": "https://schema.org/EventScheduled",
   "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-  {% if event_location %}"location": {
+  {% if _addr.line %}"location": {
     "@type": "Place",
     {% if _addr.name %}"name": {{ _addr.name | tojson }},
     {% endif %}{% if _addr.streetAddress or _addr.addressLocality %}"address": {
@@ -157,7 +152,7 @@
       {% if _addr.streetAddress %}"streetAddress": {{ _addr.streetAddress | tojson }},
       {% endif %}"addressLocality": {{ (_addr.addressLocality or 'Brno') | tojson }},
       "addressCountry": "CZ"
-    }{% else %}"address": {{ event_location | tojson }}{% endif %}
+    }{% else %}"address": {{ _addr.line | tojson }}{% endif %}
   },
   {% endif %}{% if event_organiser %}"organizer": {"@type": "Organization", "name": {{ event_organiser | tojson }}},
   {% endif %}

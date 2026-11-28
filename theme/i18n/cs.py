@@ -43,8 +43,6 @@ STRINGS = {
     "event_location_label": "Místo",
     # Screen readers otherwise announce the venue link as a bare address.
     "open_in_maps": "Otevřít v mapách",
-    "person_upcoming_heading": "Nejbližší lekce a workshopy",
-    "person_upcoming_aria": "Nejbližší termíny tohoto lektora",
     "skip_to_content": "Přeskočit na obsah",
     "copied_status": "Odkaz zkopírován do schránky",
     # localised event-type words (keyed by the raw event-type metadata value)
@@ -57,6 +55,8 @@ STRINGS = {
     # --- category.html ---
     "category_announcement": "Oznámení",
     "category_curiosity": "Pikošky",
+    "category_event": "Akce",
+    "category_people": "Lidé",
     "pagination_aria": "Stránkování",
     "pagination_prev": "← Předchozí",
     "pagination_next": "Další →",
@@ -89,5 +89,17 @@ STRINGS = {
     "month_page_other_months_label": "Milongy po měsících:",
 
     # --- base.html: copy-link confirmation prefix ---
+
+    # --- a repeating event, said out loud on its own page ---
+    "event_every_monday": "každé pondělí",
+    "event_every_tuesday": "každé úterý",
+    "event_every_wednesday": "každou středu",
+    "event_every_thursday": "každý čtvrtek",
+    "event_every_friday": "každý pátek",
+    "event_every_saturday": "každou sobotu",
+    "event_every_sunday": "každou neděli",
+    "event_series_from": "od",
+    "event_series_until": "do",
+
     "copied_prefix": "✓ ",
 }

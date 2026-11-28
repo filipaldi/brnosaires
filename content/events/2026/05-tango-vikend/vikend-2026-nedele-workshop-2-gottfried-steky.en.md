@@ -2,12 +2,15 @@
 title: Workshop 2 / Gottfried and Štěky (intermediate)
 slug: vikend-2026-nedele-workshop-2-gottfried-steky
 date: 2026-05-24 14:15:00
+category: event
 lang: en
 event-type: workshop
 event-start: 2026-05-24 14:15:00
 event-end: 2026-05-24 15:30:00
 event-organiser: TangoLab Štěky
-event-location: HEX Gallery, Lidická 63a, Brno
+event-venue: HEX Gallery
+event-street: Lidická 63a
+event-locality: Brno
 description: An intermediate workshop with Gottfried and Štěky. Brnos Aires Tango Weekend 2026.
 author: Filip Paldia
 preview_image: /images/Gottfried-Steky.avif

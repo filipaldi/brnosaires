@@ -63,7 +63,7 @@
 
 [class*="card-"] > * > h3,
 [class*="card-"] > * > p {
-  font-family: var(--font-body);
+  font-family: var(--font-base);
   font-size: var(--card-font-size);
   line-height: var(--card-line-height);
   font-weight: var(--font-weight-regular);
@@ -183,6 +183,14 @@
 .calendar .week-name.row-headline:has(+ .week .day-name) {
   font-size: var(--text-l);
   line-height: var(--size-l);
+}
+
+.calendar .weekday-name {
+  font-size: var(--text-m);
+  line-height: var(--size-m);
+  font-weight: var(--font-weight-medium);
+  margin-block-end: var(--size-xs);
+  padding-inline-start: var(--size-m);
 }
 
 .calendar .month-name {
@@ -308,7 +316,7 @@
 }
 
 .calendar .event-card__title {
-  font-family: var(--font-body);
+  font-family: var(--font-base);
   font-weight: var(--font-weight-bold);
   font-size: var(--text-l);
   line-height: var(--size-m);
@@ -323,8 +331,9 @@
 .calendar .event-card__time,
 .calendar .event-card__organiser,
 .calendar .event-card__location,
-.calendar .event-card__entry {
-  font-family: var(--font-body);
+.calendar .event-card__entry,
+.calendar .event-card__description {
+  font-family: var(--font-base);
   font-size: var(--text-s);
   line-height: var(--size-s);
   margin: 0 var(--size-s) var(--size-2xs);
@@ -339,14 +348,14 @@
   font-size: var(--text-m);
   line-height: var(--size-s);
 }
-.calendar[data-text-size="xs"] .event-card :is(.event-card__date, .event-card__time, .event-card__organiser, .event-card__location, .event-card__entry) {
+.calendar[data-text-size="xs"] .event-card :is(.event-card__date, .event-card__time, .event-card__organiser, .event-card__location, .event-card__entry, .event-card__description) {
   font-size: var(--text-xs);
 }
 .calendar[data-text-size="m"] .event-card__title {
   font-size: var(--text-xl);
   line-height: var(--size-l);
 }
-.calendar[data-text-size="m"] .event-card :is(.event-card__date, .event-card__time, .event-card__organiser, .event-card__location, .event-card__entry) {
+.calendar[data-text-size="m"] .event-card :is(.event-card__date, .event-card__time, .event-card__organiser, .event-card__location, .event-card__entry, .event-card__description) {
   font-size: var(--text-m);
 }
 
@@ -525,6 +534,13 @@ input[type="checkbox"]:checked + span {
   display: grid;
   gap: var(--size-l);
   grid-template-columns: repeat(auto-fit, minmax(var(--size-2xl), 1fr));
+}
+
+/* Months sit in a narrow auto-fit column, so the cluster's flex-wrap breaks
+   the Czech names at odd spots. Two equal columns keep each name whole. */
+.site-footer__months {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
 }
 
 

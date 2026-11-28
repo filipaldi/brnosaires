@@ -1,14 +1,14 @@
 ---
-title: Brnos Aires | Tango Marathon 16 – 18 Oct 2026
+title: Brnos Aires | Tango Marathon 15 – 17 Oct 2027
 date: 2026-06-09T10:59:00+00:00
 slug: marathon
-description: Brnos Aires | Healthy and Cosy Tango Marathon of South Moravia (CZ) 16 – 18 Oct 2026 
+description: Brnos Aires | Healthy and Cosy Tango Marathon of South Moravia (CZ) 15 – 17 Oct 2027 
 author: Filip Paldia
 ---
 
 # Brnos<br>Aires
 
-## Tango&nbsp;Marathon <br>16 – 18 Oct 2026 <br>Brno,&nbsp;Czechia <br>Healthy&nbsp;&&nbsp;Cosy
+## Tango&nbsp;Marathon <br>15 – 17 Oct 2027 <br>Brno,&nbsp;Czechia <br>Healthy&nbsp;&&nbsp;Cosy
 
 The word is out. 
 
@@ -20,13 +20,13 @@ The dance floor spoke, social media answered, and your smiles told us everything
 
 We're not just booking someone behind the decks. We're selecting DJs we've danced to and danced with. People who understand the floor because they're on it, who feel the energy because they're part of it. They know when to build tension, when to let you breathe, when to drop that vals you didn't know you needed.
 
-**Confirmed TDJs**
+[See when they play](/marathon-schedule/)
 
 <widget-articles
     link="false" 
-    slugs="balasz francesco veronika-kim vincent" 
+    slugs="balasz francesco veronika-kim vincent macka-siva" 
     metadata="image title description" 
-    columns="4"
+    columns="3"
     frame="1x1"
     card_size="s">
 </widget-articles>
@@ -66,14 +66,14 @@ Brno sits between Prague and Vienna, small enough to feel intimate, big enough t
 
 Come for the dancing, stay for the city that doesn't try too hard.
 
-Explore Brno – cafés, food, sights worth your time between tandas.
+[Explore Brno: cafés, food, sights worth your time between tandas](/marathon-stay-in-brno/)
 
 
 ### Getting Here
 
 Brno is easy to reach. Fly into Vienna, Prague, or Brno itself. Trains and buses connect you to the rest of Europe. Once you're here, trams will get you everywhere you need to go.
 
-Travel & transport details
+[Travel & transport details](/marathon-getting-to-brno/)
 
 
 ### Nourishment for Dancers
@@ -99,6 +99,8 @@ Full pass for couples (price for both)
 
 **€30 Student & Young Dancer**  
 Full pass for full-time students, PhD candidates, and dancers under 26. [Details](/marathon-students/)
+
+[Conditions & refunds](/marathon-conditions/)
 
 ### Organisers
 

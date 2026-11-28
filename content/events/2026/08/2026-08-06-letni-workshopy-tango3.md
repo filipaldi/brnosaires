@@ -2,12 +2,15 @@
 title: Letní intenzivní workshopy Tango 3 - čtvrtek
 slug: letni-intenzivni-workshopy-tango3-08-ctvrtek
 date: 2026-07-06 
+category: event
 instructor_slugs: filip-paldia, lenka-platenikova
 event-start: 2026-08-06 17:45:00
 event-end: 2026-08-06 20:30:00
 preview_image: /images/classes/class-lenka-filip.avif
 event-organiser: Taneční studio Stolárna
-event-location: Taneční studio Stolárna, Olomoucká 14, Brno
+event-venue: Taneční studio Stolárna
+event-street: Olomoucká 14
+event-locality: Brno
 event-type: workshop
 event-url: https://www.sportimea.com/cs/event/940314?plugin=1&save_dest=1&ptype=fitness-by-day&time=1785760743
 description: Letní intenzivní workshopy pro všechny (mírně) pokročilejší tanečníky.
