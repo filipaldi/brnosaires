@@ -34,3 +34,5 @@ Nevíš, co je milonga nebo praktika a kde s tangem začít? [Mrkni sem](/tango-
 </widget-calendar>
 
 **Milongy po měsících:** [leden](/milongy-brno-leden/) · [únor](/milongy-brno-unor/) · [březen](/milongy-brno-brezen/) · [duben](/milongy-brno-duben/) · [květen](/milongy-brno-kveten/) · [červen](/milongy-brno-cerven/) · [červenec](/milongy-brno-cervenec/) · [srpen](/milongy-brno-srpen/) · [září](/milongy-brno-zari/) · [říjen](/milongy-brno-rijen/) · [listopad](/milongy-brno-listopad/) · [prosinec](/milongy-brno-prosinec/)
+
+Jedeš do Vídně? Tamní milongy a lekce najdeš na [tango-wien.at](https://tango-wien.at/).

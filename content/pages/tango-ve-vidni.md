@@ -1,0 +1,22 @@
+---
+title: Tango ve Vídni - kde najít milongy a lekce
+date: 2026-11-30 12:00:00
+slug: tango-ve-vidni
+description: Tango ve Vídni, hodinu a půl z Brna. Všechny vídeňské milongy, praktiky, lekce a workshopy najdeš v jednom kalendáři na tango-wien.at.
+author: Filip Paldia
+preview_image: /images/tango-v-okoli/viden-stephansdom-strecha.jpg
+---
+
+# Tango ve Vídni
+
+<small>Foto: [C.Stadler/Bwag, CC BY-SA 4.0, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Wien_-_Stephansdom,_Dach,_nordseitige_Wappen.JPG)</small>
+
+**Cesta:** asi 1,5 h vlakem nebo autem.
+
+Vídeň má jeden tango kalendář pro celé město. Milongy, praktiky, lekce i workshopy všech vídeňských organizátorů jsou pohromadě na [tango-wien.at](https://tango-wien.at/). Kdo nechce nic propást, může si tam objednat newsletter.
+
+Všechny akce najdeš v kalendáři [Tango Wien](https://tango-wien.at/), samotné milongy na [tango-wien.at/en/milongas](https://tango-wien.at/en/milongas).
+
+**Kontakt pro návštěvníky:** Wolfgang, [tango-wien.at](https://tango-wien.at/)
+
+Vídeňské akce nejsou součástí našeho kalendáře. Za jejich obsah odpovídá kalendář Tango Wien.
