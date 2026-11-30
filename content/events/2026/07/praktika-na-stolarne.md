@@ -1,18 +1,20 @@
 ---
-title: Praktika na Stolárně 
-slug: praktika-na-stolarne
-date: 2026-02-01 20:00:00
-category: event
+lang: cs
+title: Praktika na Stolárně
+description: Praktikomilonga na Stolárně se přesouvá přes léto na každé pondělí. Začátečníci i pokročilí.
+preview_image: /images/classes/praktika-stolarna.avif
 event-type: praktika
 event-start: 2026-07-06 20:15:00
 event-end: 2026-07-06 22:30:00
 recurrence: weekly
-preview_image: /images/classes/praktika-stolarna.avif
-description: Praktikomilonga na Stolárně se přesouvá přes léto na každé pondělí. Začátečníci i pokročilí.
-author: Filip Paldia
+recurrence-until: 2026-12-14
 event-venue: Taneční studio Stolárna
 event-street: Olomoucká 14
 event-locality: Brno
+category: event
+date: 2026-02-01 20:00:00
+author: Filip Paldia
+slug: praktika-na-stolarne
 ---
 
 # Praktika na Stolárně
