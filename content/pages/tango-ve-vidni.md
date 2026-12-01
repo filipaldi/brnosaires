@@ -13,6 +13,8 @@ preview_image: /images/tango-v-okoli/viden-stephansdom-strecha.jpg
 
 **Cesta:** asi 1,5 h vlakem nebo autem.
 
+**Vlakem:** přímé vlaky jezdí z Brna hlavního nádraží na Wien Hauptbahnhof několikrát denně. Aktuální spoje a jízdenky najdeš u [Českých drah](https://www.cd.cz/), [ÖBB](https://www.oebb.at/) a [RegioJetu](https://regiojet.cz/). Před milongou si ověř poslední vlak zpátky.
+
 Vídeň má jeden tango kalendář pro celé město. Milongy, praktiky, lekce i workshopy všech vídeňských organizátorů jsou pohromadě na [tango-wien.at](https://tango-wien.at/). Kdo nechce nic propást, může si tam objednat newsletter.
 
 Všechny akce najdeš v kalendáři [Tango Wien](https://tango-wien.at/), samotné milongy na [tango-wien.at/en/milongas](https://tango-wien.at/en/milongas).

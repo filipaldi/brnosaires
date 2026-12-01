@@ -14,6 +14,8 @@ preview_image: /images/tango-v-okoli/viden-stephansdom-strecha.jpg
 
 **Getting there:** about 1.5 h by train or car.
 
+**By train:** direct trains run from Brno hlavní nádraží to Wien Hauptbahnhof several times a day. Check current times and tickets with [České dráhy](https://www.cd.cz/en/), [ÖBB](https://www.oebb.at/en/) and [RegioJet](https://regiojet.com/). Before the milonga, check the last train back.
+
 Vienna keeps one tango calendar for the whole city. Milongas, practicas, classes and workshops from every Viennese organiser sit together at [tango-wien.at](https://tango-wien.at/en/). If you would rather not miss a thing, you can sign up for their newsletter there.
 
 You will find every event in the [Tango Wien](https://tango-wien.at/en/) calendar, and the milongas on their own at [tango-wien.at/en/milongas](https://tango-wien.at/en/milongas).

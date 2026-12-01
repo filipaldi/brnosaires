@@ -2,7 +2,7 @@
 title: Tango v okolí Brna - partnerská města
 date: 2026-11-30 12:00:00
 slug: tango-v-okoli
-description: Na večer nebo víkend v jiném městě. Tango scény pár hodin od Brna a kde najdeš jejich kalendáře.
+description: Kam si zatančit na večer nebo na víkend. Města s tangem pár hodin od Brna a kde najdeš jejich kalendáře.
 author: Filip Paldia
 preview_image: /images/tango-v-okoli/viden-stephansdom-strecha.jpg
 ---
@@ -11,7 +11,7 @@ preview_image: /images/tango-v-okoli/viden-stephansdom-strecha.jpg
 
 <small>Foto: [C.Stadler/Bwag, CC BY-SA 4.0, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Wien_-_Stephansdom,_Dach,_nordseitige_Wappen.JPG)</small>
 
-Na večer nebo víkend v jiném městě: tyhle tango scény jsou pár hodin od Brna.
+Kam si zatančit na večer nebo na víkend: města s tangem pár hodin od Brna.
 
 ## [Vídeň](/tango-ve-vidni/)
 
