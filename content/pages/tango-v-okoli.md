@@ -13,10 +13,16 @@ preview_image: /images/tango-v-okoli/viden-stephansdom-strecha.jpg
 
 Kam si zatančit na večer nebo na víkend: města s tangem pár hodin od Brna.
 
-## [Vídeň](/tango-ve-vidni/)
-
-Asi 1,5 h vlakem nebo autem. Celé město v jednom kalendáři.
-
-<p><a class="aesthetic-chip chip-m" href="/tango-ve-vidni/">Tango ve Vídni →</a></p>
+<div class="calendar" data-card-mode="solid" data-card-width="m" data-text-size="s" data-group-by="none">
+<section class="week" role="list">
+<a href="/tango-ve-vidni/" class="event-card" role="listitem">
+<div class="event-card__image el-frame-1x1"><img src="/images/tango-v-okoli/viden-stephansdom-strecha.jpg" alt="Střecha Svatoštěpánského dómu ve Vídni" /></div>
+<h2 class="event-card__title">Vídeň</h2>
+<p class="event-card__time">1,5 h vlakem nebo autem</p>
+<p class="event-card__location">tango-wien.at</p>
+<p class="event-card__description">Celé město v jednom kalendáři, pravidelné milongy a vlaky tam i zpět.</p>
+</a>
+</section>
+</div>
 
 Akce těchto měst nejsou součástí našeho kalendáře. Za jejich obsah odpovídají odkazované kalendáře.

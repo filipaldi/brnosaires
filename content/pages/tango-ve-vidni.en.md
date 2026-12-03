@@ -20,17 +20,38 @@ Vienna keeps one tango calendar for the whole city: milongas, practicas, classes
 
 ## Regular milongas and practicas
 
-**Monday: [La Practica del Lunes](https://tango-wien.at/en/event/la-practica-del-lunes-by-jorge-1)** (practica)  
-19:00–22:00 · <a href="https://www.openstreetmap.org/search?query=Malzgasse+12%2C+1020%2C+Wien" rel="noopener" aria-label="Open in map: Jorge Talquenca Tango, Malzgasse 12, 1020">Jorge Talquenca Tango, Malzgasse 12, 1020</a> · €12
-
-**Thursday: [Milonga Jueves](https://tango-wien.at/en/event/one-tango-at-milonga-jueves-join-1)**  
-20:00–23:00 · <a href="https://www.openstreetmap.org/search?query=Salzgries+4%2C+1010%2C+Wien" rel="noopener" aria-label="Open in map: ONE Tango Salon, Salzgries 4, 1010">ONE Tango Salon, Salzgries 4, 1010</a> · €13, under 30 €8
-
-**Friday: [The Friday Milonga](https://tango-wien.at/en/event/the-friday-milonga-galeria-ideal)**  
-21:00–1:00 · <a href="https://www.openstreetmap.org/search?query=Geibelgasse+14%2C+1150%2C+Wien" rel="noopener" aria-label="Open in map: Galeria Ideal, Geibelgasse 14–16, 1150">Galeria Ideal, Geibelgasse 14–16, 1150</a> · €15, tighter budget €10
-
-**Some Saturdays: [Tango Brothers Milonga](https://tangobrothers.at/)**  
-21:00–3:00 · <a href="https://www.openstreetmap.org/search?query=H%C3%A4gelingasse+4%2C+1140%2C+Wien" rel="noopener" aria-label="Open in map: Louis Braille Saal, Hägelingasse 4–6, 1140">Louis Braille Saal, Hägelingasse 4–6, 1140</a> · €20, students €10
+<div class="calendar" data-card-mode="solid" data-card-width="m" data-text-size="s" data-group-by="none">
+<section class="week" role="list">
+<div class="event-card" role="listitem">
+<h3 class="event-card__title"><a href="https://tango-wien.at/en/event/la-practica-del-lunes-by-jorge-1">La Practica del Lunes</a> (practica)</h3>
+<p class="event-card__date">Monday</p>
+<p class="event-card__time">19:00–22:00</p>
+<p class="event-card__location"><a href="https://www.openstreetmap.org/search?query=Malzgasse+12%2C+1020%2C+Wien" rel="noopener" aria-label="Open in map: Jorge Talquenca Tango, Malzgasse 12, 1020">Jorge Talquenca Tango, Malzgasse 12, 1020</a></p>
+<p class="event-card__entry">Entry €12</p>
+</div>
+<div class="event-card" role="listitem">
+<h3 class="event-card__title"><a href="https://tango-wien.at/en/event/one-tango-at-milonga-jueves-join-1">Milonga Jueves</a></h3>
+<p class="event-card__date">Thursday</p>
+<p class="event-card__time">20:00–23:00</p>
+<p class="event-card__location"><a href="https://www.openstreetmap.org/search?query=Salzgries+4%2C+1010%2C+Wien" rel="noopener" aria-label="Open in map: ONE Tango Salon, Salzgries 4, 1010">ONE Tango Salon, Salzgries 4, 1010</a></p>
+<p class="event-card__entry">Entry €13, under 30 €8</p>
+</div>
+<div class="event-card" role="listitem">
+<h3 class="event-card__title"><a href="https://tango-wien.at/en/event/the-friday-milonga-galeria-ideal">The Friday Milonga</a></h3>
+<p class="event-card__date">Friday</p>
+<p class="event-card__time">21:00–1:00</p>
+<p class="event-card__location"><a href="https://www.openstreetmap.org/search?query=Geibelgasse+14%2C+1150%2C+Wien" rel="noopener" aria-label="Open in map: Galeria Ideal, Geibelgasse 14–16, 1150">Galeria Ideal, Geibelgasse 14–16, 1150</a></p>
+<p class="event-card__entry">Entry €15, tighter budget €10</p>
+</div>
+<div class="event-card" role="listitem">
+<h3 class="event-card__title"><a href="https://tangobrothers.at/">Tango Brothers Milonga</a></h3>
+<p class="event-card__date">Some Saturdays</p>
+<p class="event-card__time">21:00–3:00</p>
+<p class="event-card__location"><a href="https://www.openstreetmap.org/search?query=H%C3%A4gelingasse+4%2C+1140%2C+Wien" rel="noopener" aria-label="Open in map: Louis Braille Saal, Hägelingasse 4–6, 1140">Louis Braille Saal, Hägelingasse 4–6, 1140</a></p>
+<p class="event-card__entry">Entry €20, students €10</p>
+</div>
+</section>
+</div>
 
 Tango Brothers has no fixed date; the next milonga is on 27 February 2027. The others run every week. For the current programme, always check [tango-wien.at](https://tango-wien.at/en/).
 
