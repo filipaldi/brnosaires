@@ -15,6 +15,8 @@ Kam si zatančit na večer nebo na víkend: města s tangem pár hodin od Brna.
 
 ## [Vídeň](/tango-ve-vidni/)
 
-Asi 1,5 h vlakem nebo autem. Celé město v jednom kalendáři. [Tango ve Vídni](/tango-ve-vidni/)
+Asi 1,5 h vlakem nebo autem. Celé město v jednom kalendáři.
+
+<p><a class="aesthetic-chip chip-m" href="/tango-ve-vidni/">Tango ve Vídni →</a></p>
 
 Akce těchto měst nejsou součástí našeho kalendáře. Za jejich obsah odpovídají odkazované kalendáře.

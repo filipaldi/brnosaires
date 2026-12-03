@@ -16,6 +16,8 @@ Where to dance for an evening or a weekend away: cities with tango a few hours f
 
 ## [Vienna](/en/tango-ve-vidni/)
 
-About 1.5 h by train or car. The whole city in one calendar. [Tango in Vienna](/en/tango-ve-vidni/)
+About 1.5 h by train or car. The whole city in one calendar.
+
+<p><a class="aesthetic-chip chip-m" href="/en/tango-ve-vidni/">Tango in Vienna →</a></p>
 
 The events of these cities are not part of our calendar. The linked calendars are responsible for their content.
