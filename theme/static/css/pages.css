@@ -78,3 +78,20 @@ p img {
     margin: 0;
   }
 }
+/* Train timetable on partner-city pages (tango-ve-vidni): departure → arrival
+   pairs in a compact grid instead of a table. Capped width so a wide screen
+   shows a few tidy columns rather than one stretched, oddly wrapped line. */
+.timetable {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--size-2xs) var(--size-m);
+  max-inline-size: 38rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.timetable li {
+  white-space: nowrap;
+}
