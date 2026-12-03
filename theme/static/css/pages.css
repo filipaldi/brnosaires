@@ -95,3 +95,35 @@ p img {
 .timetable li {
   white-space: nowrap;
 }
+
+/* A card that is clickable as a whole but still holds a second link (the map
+   on tango-ve-vidni): the title link stretches over the card, the map link
+   sits above it. Nested <a> would be invalid HTML. */
+.event-card--stretched {
+  position: relative;
+}
+
+.event-card--stretched .event-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.event-card--stretched .event-card__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.event-card--stretched .event-card__title a:focus-visible {
+  outline: none;
+}
+
+.event-card--stretched:has(.event-card__title a:focus-visible) {
+  outline: max(2px, calc(var(--size) * 3)) solid var(--color-accent-3);
+  outline-offset: var(--size-xs);
+}
+
+.event-card--stretched .event-card__location a {
+  position: relative;
+  z-index: 1;
+}

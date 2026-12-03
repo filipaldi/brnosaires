@@ -21,28 +21,28 @@ Vídeň má jeden tango kalendář pro celé město: milongy, praktiky, lekce i 
 
 <div class="calendar" data-card-mode="solid" data-card-width="m" data-text-size="s" data-group-by="none">
 <section class="week" role="list">
-<div class="event-card" role="listitem">
+<div class="event-card event-card--stretched" role="listitem">
 <h3 class="event-card__title"><a href="https://tango-wien.at/en/event/la-practica-del-lunes-by-jorge-1">La Practica del Lunes</a> (praktika)</h3>
 <p class="event-card__date">Pondělí</p>
 <p class="event-card__time">19:00–22:00</p>
 <p class="event-card__location"><a href="https://www.openstreetmap.org/search?query=Malzgasse+12%2C+1020%2C+Wien" rel="noopener" aria-label="Otevřít na mapě: Jorge Talquenca Tango, Malzgasse 12, 1020">Jorge Talquenca Tango, Malzgasse 12, 1020</a></p>
 <p class="event-card__entry">Vstup 12&nbsp;€</p>
 </div>
-<div class="event-card" role="listitem">
+<div class="event-card event-card--stretched" role="listitem">
 <h3 class="event-card__title"><a href="https://tango-wien.at/en/event/one-tango-at-milonga-jueves-join-1">Milonga Jueves</a></h3>
 <p class="event-card__date">Čtvrtek</p>
 <p class="event-card__time">20:00–23:00</p>
 <p class="event-card__location"><a href="https://www.openstreetmap.org/search?query=Salzgries+4%2C+1010%2C+Wien" rel="noopener" aria-label="Otevřít na mapě: ONE Tango Salon, Salzgries 4, 1010">ONE Tango Salon, Salzgries 4, 1010</a></p>
 <p class="event-card__entry">Vstup 13&nbsp;€, do 30 let 8&nbsp;€</p>
 </div>
-<div class="event-card" role="listitem">
+<div class="event-card event-card--stretched" role="listitem">
 <h3 class="event-card__title"><a href="https://tango-wien.at/en/event/the-friday-milonga-galeria-ideal">The Friday Milonga</a></h3>
 <p class="event-card__date">Pátek</p>
 <p class="event-card__time">21:00–1:00</p>
 <p class="event-card__location"><a href="https://www.openstreetmap.org/search?query=Geibelgasse+14%2C+1150%2C+Wien" rel="noopener" aria-label="Otevřít na mapě: Galeria Ideal, Geibelgasse 14–16, 1150">Galeria Ideal, Geibelgasse 14–16, 1150</a></p>
 <p class="event-card__entry">Vstup 15&nbsp;€, s menším rozpočtem 10&nbsp;€</p>
 </div>
-<div class="event-card" role="listitem">
+<div class="event-card event-card--stretched" role="listitem">
 <h3 class="event-card__title"><a href="https://tangobrothers.at/">Tango Brothers Milonga</a></h3>
 <p class="event-card__date">Některé soboty</p>
 <p class="event-card__time">21:00–3:00</p>
