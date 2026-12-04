@@ -41,37 +41,11 @@ KEY_LINE = re.compile(r"^([A-Za-z_][\w-]*):\s?(.*)$")
 CMS_CONFIG = os.path.join(REPO_ROOT, "content", "extra", "admin", "config.yml")
 PEOPLE_DIR = os.path.join(REPO_ROOT, "content", "people")
 
-# The three July workshops taught by Ondra and Pavla whose `instructor_slugs:`
-# named only Pavla.
-JULY_WORKSHOPS = (
-    "content/events/2026/07/2026-07-21-letni-workshopy-zacatecnici.md",
-    "content/events/2026/07/2026-07-22-letni-workshopy-zacatecnici.md",
-    "content/events/2026/07/2026-07-23-letni-workshopy-zacatecnici.md",
-)
-JULY_PAGES = (
-    "letni-intenzivni-workshopy-zacatecnici-07-utery",
-    "letni-intenzivni-workshopy-zacatecnici-07-streda",
-    "letni-intenzivni-workshopy-zacatecnici-07-ctvrtek",
-)
-
-# The two guest teachers who have an event but no profile yet.
-GUEST_EVENTS = (
-    "content/events/2026/09/workshopy-s-rodrigo-a-majo.md",
-    "content/events/2026/09/workshopy-s-rodrigo-a-majo.en.md",
-)
-
-# One event with two instructors, in both languages. Its `instructor_slugs:`
-# already names both people, so the only thing that changes about it is where
-# the header gets the names from.
-SAMPLE_PAGE = "letni-intenzivni-workshopy-tango3-08-utery"
-# Slugs, never names. A name belongs to the person it names and they rename
-# themselves: `ondra-martinak` became "Ondřej" in the CMS and three tests went
-# red over a spelling nobody in this repository gets to decide, with the whole
-# deploy behind them. What the site owes a teacher is that the header, the
-# JSON-LD and the LLM mirror all say whatever their profile says — so every
-# name this file expects is read back out of `content/people/`, and the only
-# words typed here are the ones the theme owns.
-SAMPLE_PEOPLE = ("filip-paldia", "lenka-platenikova")
+# No event and no person is named in this file. The events a test looks at are
+# picked from content/ by what they are (two teachers, one teacher, an English
+# twin), and every name is read back out of `content/people/`. Typed-out
+# fixtures went red twice over content nobody here controls: a teacher renamed
+# themselves in the CMS, and an organiser deleted a course that was over.
 
 # `event_instructor_label` in theme/i18n/{cs,en}.py — the <dt> the names sit under.
 INSTRUCTOR_LABEL = {"cs": "Lektoři", "en": "Teachers"}
@@ -206,6 +180,36 @@ def source_slug(path, block):
     return slugify(stem, regex_subs=DEFAULT_CONFIG["SLUG_REGEX_SUBSTITUTIONS"])
 
 
+def taught_events():
+    """Every Czech event that names its teachers, as the build will see it.
+
+    A list of dicts, sorted by path so the same repo always picks the same
+    samples: `path`, `slug` (its address), `people` (instructor slugs) and
+    `en` (True if an English twin exists).
+    """
+    found = []
+    for path, block in markdown_files():
+        if not path.startswith("content/events") or path.endswith(".en.md"):
+            continue
+        people = slugs(block)
+        if not people:
+            continue
+        found.append({"path": path, "slug": source_slug(path, block),
+                      "people": tuple(people),
+                      "en": os.path.isfile(os.path.join(REPO_ROOT, path[:-3] + ".en.md"))})
+    return found
+
+
+def sample_event(teachers, english=False):
+    """The first taught event with exactly `teachers` resolvable teachers."""
+    for event in taught_events():
+        if (len(event["people"]) == teachers and (event["en"] or not english)
+                and all(profile_exists(person) for person in event["people"])):
+            return event
+    raise unittest.SkipTest(f"no event in content with {teachers} teacher(s)"
+                            + (" and an English twin" if english else ""))
+
+
 def mirror_front_matter(text):
     """The fenced block `llm_ally` writes at the top of `<slug>/index.md`.
 
@@ -294,23 +298,6 @@ class SlugsResolve(unittest.TestCase):
                for slug in slugs(block) if not profile_exists(slug)]
         self.assertEqual(bad, [], f"slugs with no profile: {bad[:5]}")
 
-    def test_the_two_guest_teachers_are_named_by_slug_like_everyone_else(self):
-        # These two events named their teachers only in free text, so they are
-        # the pair that vanishes from the header unless profiles are created
-        # first. The slugs are not spelled out here: what matters is that there
-        # are two of them and that both resolve.
-        for path in GUEST_EVENTS:
-            with self.subTest(path):
-                with open(os.path.join(REPO_ROOT, path), encoding="utf-8") as handle:
-                    block = front_matter(handle.read().split("\n")) or []
-                found = slugs(block)
-                self.assertEqual(len(found), 2,
-                                 f"{path}: expected two instructor slugs, got {found}")
-                for slug in found:
-                    self.assertTrue(profile_exists(slug),
-                                    f"{path}: no content/people/{slug}.md")
-
-
 class UnknownSlug(unittest.TestCase):
     """G3 — an unknown slug stops the build instead of scrolling past in a warning.
 
@@ -396,16 +383,18 @@ class Header(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.output = build_site()
+        sample = sample_event(2, english=True)
+        cls.page, cls.people = sample["slug"], sample["people"]
 
     def test_the_czech_header_joins_the_profile_titles_with_a(self):
         self.assertEqual(
-            instructor_names(read(self.output, SAMPLE_PAGE), "cs"),
-            joined(SAMPLE_PEOPLE, "a"))
+            instructor_names(read(self.output, self.page), "cs"),
+            joined(self.people, "a"))
 
     def test_the_english_header_joins_the_profile_titles_with_and(self):
         self.assertEqual(
-            instructor_names(read(self.output, "en", SAMPLE_PAGE), "en"),
-            joined(SAMPLE_PEOPLE, "and"))
+            instructor_names(read(self.output, "en", self.page), "en"),
+            joined(self.people, "and"))
 
 
 class StructuredData(unittest.TestCase):
@@ -419,21 +408,23 @@ class StructuredData(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.output = build_site()
+        sample = sample_event(2)
+        cls.page, cls.people = sample["slug"], sample["people"]
 
     def test_performer_holds_one_person_per_instructor(self):
-        performer = event_ld(read(self.output, SAMPLE_PAGE)).get("performer")
+        performer = event_ld(read(self.output, self.page)).get("performer")
         self.assertIsInstance(performer, list)
         self.assertEqual([entry.get("@type") for entry in performer],
                          ["Person", "Person"], f"performer: {performer}")
         self.assertEqual([entry.get("name") for entry in performer],
-                         [profile_title(slug) for slug in SAMPLE_PEOPLE],
+                         [profile_title(slug) for slug in self.people],
                          f"performer: {performer}")
 
     def test_each_performer_links_to_that_person_s_profile(self):
-        performer = event_ld(read(self.output, SAMPLE_PAGE)).get("performer") or []
+        performer = event_ld(read(self.output, self.page)).get("performer") or []
         urls = [entry.get("url") for entry in performer]
-        self.assertEqual(len(urls), len(SAMPLE_PEOPLE), f"performer: {performer}")
-        for slug, url in zip(SAMPLE_PEOPLE, urls):
+        self.assertEqual(len(urls), len(self.people), f"performer: {performer}")
+        for slug, url in zip(self.people, urls):
             with self.subTest(slug):
                 self.assertIsNotNone(url, f"no url on the Person for {slug}")
                 self.assertTrue(url.startswith("https://"),
@@ -445,33 +436,28 @@ class StructuredData(unittest.TestCase):
                     f"the profile {url} points at was not built")
 
 
-class OndraMartinak(unittest.TestCase):
-    """G6 — the teacher the free text named and the slugs forgot.
+class EveryTeacherOnThePage(unittest.TestCase):
+    """G6 — no teacher named in the file goes missing from the page.
 
-    `instructor: Ondra a Pavla` with `instructor_slugs: pavla-luzna` is the
-    contradiction that made #75 worth doing: deleting the free text without
-    adding him would delete him from the site.
+    Born from `instructor: Ondra a Pavla` beside `instructor_slugs:
+    pavla-luzna`, the contradiction that made #75 worth doing. It used to pin
+    those three July workshops by name; it now holds for every event, so it
+    keeps guarding when those files are long gone.
     """
 
     @classmethod
     def setUpClass(cls):
         cls.output = build_site()
 
-    def test_the_three_july_workshops_list_ondra_alongside_pavla(self):
-        for path in JULY_WORKSHOPS:
-            with self.subTest(path):
-                with open(os.path.join(REPO_ROOT, path), encoding="utf-8") as handle:
-                    block = front_matter(handle.read().split("\n")) or []
-                self.assertEqual(set(slugs(block)),
-                                 {"ondra-martinak", "pavla-luzna"})
-
-    def test_the_three_july_workshop_pages_name_both_teachers(self):
-        for slug in JULY_PAGES:
-            with self.subTest(slug):
-                names = instructor_names(read(self.output, slug), "cs")
-                self.assertIsNotNone(names, f"{slug}: no instructor row in the header")
-                self.assertIn(profile_title("ondra-martinak"), names)
-                self.assertIn(profile_title("pavla-luzna"), names)
+    def test_every_taught_event_page_names_each_of_its_teachers(self):
+        events = taught_events()
+        self.assertTrue(events, "no event in content names a teacher")
+        for event in events:
+            with self.subTest(event["slug"]):
+                names = instructor_names(read(self.output, event["slug"]), "cs")
+                self.assertIsNotNone(names, "no instructor row in the header")
+                for person in event["people"]:
+                    self.assertIn(profile_title(person), names)
 
 
 class LlmMirror(unittest.TestCase):
@@ -503,20 +489,15 @@ class LlmMirror(unittest.TestCase):
     # standing in for the i18n lookup, or from the right value written under
     # `series:`. The whole line pins the key, the conjunction, the spacing and
     # the quoting together, and no rewriting of the join survives it.
-    EXACT_LINES = {
-        # Two teachers, and the case every mutation above was built from.
-        "letni-intenzivni-workshopy-tango3-08-utery":
-            ("filip-paldia", "lenka-platenikova"),
-        # One teacher: the branch that must not reach for a conjunction at all.
-        "femme-fatale-tango-03-2026": ("steky-yaku",),
-    }
-
     @classmethod
     def setUpClass(cls):
         cls.output = build_site()
 
     def test_known_event_mirrors_pin_their_instructor_line_exactly(self):
-        for slug, people in self.EXACT_LINES.items():
+        # Two teachers, the case every mutation above was built from, and one
+        # teacher: the branch that must not reach for a conjunction at all.
+        samples = [sample_event(2), sample_event(1)]
+        for slug, people in ((e["slug"], e["people"]) for e in samples):
             expected = f'instructor: "{joined(people, "a")}"'
             with self.subTest(slug):
                 path = os.path.join(self.output, slug, "index.md")
@@ -579,10 +560,12 @@ class JoinAgreement(unittest.TestCase):
     """
 
     LANGS = ("cs", "en")
-    # Real profiles, so the fixture is three names the site actually renders.
-    # Three is one more than any event has, which is the point: the "X, Y a Z"
-    # branch exists in both copies and nothing in the content reaches it.
-    FIXTURE_SLUGS = ("filip-paldia", "lenka-platenikova", "ondra-martinak")
+    # Real profiles, so the fixture is three names the site actually renders,
+    # picked from content/people rather than named. Three is one more than any
+    # event has, which is the point: the "X, Y a Z" branch exists in both
+    # copies and nothing in the content reaches it.
+    FIXTURE_SLUGS = tuple(sorted(name[:-3] for name in os.listdir(PEOPLE_DIR)
+                                 if name.endswith(".md") and not name.endswith(".en.md"))[:3])
 
     def people(self, count):
         return [type("Person", (), {"name": profile_title(slug), "url": f"{slug}/"})
