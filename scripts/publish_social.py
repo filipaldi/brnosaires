@@ -37,8 +37,11 @@ USAGE
 """
 import argparse
 import hashlib
+import html
 import json
+import mimetypes
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -81,6 +84,12 @@ NOSTR_HASHTAGS = ("tango", "milonga", "brno")
 # state file is stale, so a mistake cannot become a flood.
 MAX_PER_RUN = 5
 
+# A marker an editor may put in the state file instead of the networks list:
+#   "<entry id>": ["resend"]
+# announces that article again on the next run, dated today. It is how an
+# article recorded at bootstrap, or one worth repeating, gets sent once.
+RESEND = "resend"
+
 
 def log(message):
     print(f"publish_social: {message}", flush=True)
@@ -111,18 +120,43 @@ def parse_feed(raw):
     return [e for e in entries if e["id"] and e["url"]]
 
 
-def compose(entry):
-    """Title, blank line, canonical URL. Deliberately plain.
+def page_image(url):
+    """The page's og:image URL, or None. Never raises.
 
-    No summary: the feed carries the rendered article body, and every consumer
-    that matters unfurls the link into a card with the title, description and
-    image the page already declares. Repeating that in the post text would show
-    it twice.
+    Read from the live page, like everything else here: the feed carries no
+    image, and og:image is the picture the site already chose for sharing
+    (a JPEG rendition, which every Nostr client can show).
+    """
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": "brnosaires-social"})
+        with urllib.request.urlopen(request, timeout=20) as response:
+            page = response.read(400_000).decode("utf-8", "replace")
+    except Exception as exc:  # noqa: BLE001 — a missing picture is not a failure
+        log(f"no image for {url}: {exc}")
+        return None
+    match = re.search(r'<meta\s+property="og:image"\s+content="([^"]+)"', page)
+    if not match:
+        return None
+    image = html.unescape(match.group(1)).strip()
+    return image if image.startswith("https://") else None
+
+
+def compose(entry, image=None):
+    """Title, blank line, canonical URL, and the picture on its own line.
+
+    No summary: the feed carries the rendered article body, and a client that
+    unfurls links shows the description in its card anyway.
+
+    The image URL goes into the text because that is how Nostr carries media:
+    a client shows an image URL in a note as the picture itself. Not every
+    client unfurls the article link, so without it most readers saw a bare
+    link. The `imeta` tag (NIP-92) built alongside tells clients what it is.
 
     No truncation: the 500-char cap was Mastodon's, and Nostr has none — the
     announcement is the title and the canonical URL, whole.
     """
-    return f"{entry['title']}\n\n{entry['url']}"
+    text = f"{entry['title']}\n\n{entry['url']}"
+    return f"{text}\n\n{image}" if image else text
 
 
 # ---------------------------------------------------------------- nostr
@@ -223,7 +257,7 @@ def _relay_accepted(reply, event_id):
             and message[2] is True)
 
 
-def build_nostr_event(text, secret, created_at=None):
+def build_nostr_event(text, secret, created_at=None, image=None):
     """The signed NIP-01 event, built in one place so the id can be tested.
 
     The id is a hash over the tags as well as the content, so tags added to
@@ -243,6 +277,9 @@ def build_nostr_event(text, secret, created_at=None):
     # already hold and drop.
     created_at = int(created_at if created_at is not None else time.time())
     tags = [["t", tag] for tag in NOSTR_HASHTAGS]
+    if image:
+        mime = mimetypes.guess_type(image.split("?")[0])[0] or "image/jpeg"
+        tags.append(["imeta", f"url {image}", f"m {mime}"])
 
     # NIP-01: the id is sha256 over a compact JSON array in exactly this shape.
     serialised = json.dumps([0, pubkey, created_at, 1, tags, text],
@@ -259,7 +296,7 @@ def build_nostr_event(text, secret, created_at=None):
     }
 
 
-def post_nostr(text, dry_run, created_at=None):
+def post_nostr(text, dry_run, created_at=None, image=None):
     secret = None
     try:
         secret = _nostr_key()
@@ -276,7 +313,7 @@ def post_nostr(text, dry_run, created_at=None):
         log("coincurve / websocket-client not installed — skipping Nostr")
         return False
 
-    event = build_nostr_event(text, secret, created_at)
+    event = build_nostr_event(text, secret, created_at, image)
     event_id = event["id"]
 
     relays = [r.strip() for r in
@@ -304,9 +341,11 @@ def post_nostr(text, dry_run, created_at=None):
         # marked published and never retried, so it simply never appeared.
         if _relay_accepted(reply, event["id"]):
             delivered += 1
+            log(f"relay {relay} accepted event {event_id}")
         else:
             log(f"relay {relay} rejected the event: {str(reply)[:200]}")
     # Nostr has no single authority; one relay that took it is published.
+    log(f"event {event_id}: accepted by {delivered} of {len(relays)} relay(s)")
     return delivered > 0
 
 
@@ -388,15 +427,22 @@ def main():
 
     configured = False
     for entry in fresh:
-        text = compose(entry)
+        image = page_image(entry["url"])
+        text = compose(entry, image)
         results = []
-        created_at = stable_created_at(entry.get("published"))
         already = set(known.get(entry["id"], set()))
+        if RESEND in already:
+            # Put into the state file by hand to announce an older article
+            # once more. Dated today, not by `published`: a note dated weeks
+            # back lands weeks down every timeline, which is no announcement.
+            created_at = stable_created_at(None)
+        else:
+            created_at = stable_created_at(entry.get("published"))
         for name, sender in networks.items():
             if name in already:
                 continue  # this one already has it; only the other still owes
             try:
-                outcome = sender(text, args.dry_run, created_at)
+                outcome = sender(text, args.dry_run, created_at, image=image)
             except Exception as exc:  # noqa: BLE001
                 log(f"{name} failed for {entry['url']}: {exc}")
                 outcome = False
@@ -417,6 +463,8 @@ def main():
         # Recorded per network, so a retry after "Mastodon fine, every Nostr
         # relay down" sends only the Nostr half. Written after each entry, not
         # once at the end, so a job killed mid-run loses nothing it already did.
+        if networks.keys() <= already:
+            already.discard(RESEND)  # sent; the marker has done its job
         known[entry["id"]] = already
         save_state(args.state, known, args.dry_run)
 

@@ -56,6 +56,37 @@ class Compose(unittest.TestCase):
             publish_social.compose({"title": title, "url": "https://brnosaires.com/x/"}),
             f"{title}\n\nhttps://brnosaires.com/x/")
 
+    def test_the_picture_goes_on_its_own_line_after_the_link(self):
+        # Nostr clients render an image URL in a note as the picture; there
+        # is no attachment field. Without it most readers saw a bare link.
+        text = publish_social.compose(
+            {"title": "Milonga", "url": "https://brnosaires.com/x/"},
+            "https://brnosaires.com/images/x.jpg")
+        self.assertEqual(text, "Milonga\n\nhttps://brnosaires.com/x/"
+                               "\n\nhttps://brnosaires.com/images/x.jpg")
+
+
+class PageImage(unittest.TestCase):
+    def fetch(self, page):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = page.encode()
+        with mock.patch("urllib.request.urlopen", return_value=response), \
+             mock.patch.object(publish_social, "log", lambda message: None):
+            return publish_social.page_image("https://brnosaires.com/x/")
+
+    def test_reads_og_image(self):
+        self.assertEqual(self.fetch(
+            '<meta property="og:image" content="https://brnosaires.com/a%20b.jpg?x=1&amp;y=2">'),
+            "https://brnosaires.com/a%20b.jpg?x=1&y=2")
+
+    def test_no_og_image_is_no_picture(self):
+        self.assertIsNone(self.fetch("<html></html>"))
+
+    def test_a_failed_fetch_is_no_picture_not_a_crash(self):
+        with mock.patch("urllib.request.urlopen", side_effect=OSError("down")), \
+             mock.patch.object(publish_social, "log", lambda message: None):
+            self.assertIsNone(publish_social.page_image("https://brnosaires.com/x/"))
+
 
 class _Harness(unittest.TestCase):
     """Runs main() against a local feed file with the senders stubbed out."""
@@ -65,6 +96,7 @@ class _Harness(unittest.TestCase):
         self.state = os.path.join(self.dir, "state.json")
         self.feed_path = os.path.join(self.dir, "feed.xml")
         self.sent = []
+        self.stamps = []
 
     def tearDown(self):
         shutil.rmtree(self.dir, ignore_errors=True)
@@ -86,13 +118,15 @@ class _Harness(unittest.TestCase):
         return {key: set(value) for key, value in published.items()}
 
     def run_main(self, nostr=True, argv=None):
-        def fake_nostr(text, dry_run, created_at=None):
+        def fake_nostr(text, dry_run, created_at=None, image=None):
             if not nostr:
                 return None
             self.sent.append(text)
+            self.stamps.append(created_at)
             return True
 
         with mock.patch.object(publish_social, "post_nostr", fake_nostr), \
+             mock.patch.object(publish_social, "page_image", lambda url: None), \
              mock.patch.object(publish_social, "log", lambda message: None), \
              mock.patch("sys.argv", ["publish_social.py",
                                      "--feed-url", self.feed_path,
@@ -190,11 +224,12 @@ class Failure(_Harness):
 
         calls = []
 
-        def flaky(text, dry_run, created_at=None):
+        def flaky(text, dry_run, created_at=None, image=None):
             calls.append(text)
             return len(calls) > 1  # fails the first time, succeeds after
 
         with mock.patch.object(publish_social, "post_nostr", flaky), \
+             mock.patch.object(publish_social, "page_image", lambda url: None), \
              mock.patch.object(publish_social, "log", lambda message: None), \
              mock.patch("sys.argv", ["publish_social.py", "--feed-url",
                                      self.feed_path, "--state", self.state]):
@@ -209,6 +244,39 @@ class Failure(_Harness):
         self.write_feed(2)
         self.run_main(argv=["--dry-run"])
         self.assertIsNone(self.read_state())
+
+
+class Resend(_Harness):
+    """An editor writes ["resend"] into the state file to announce an
+    article recorded at bootstrap, or one worth repeating."""
+
+    ENTRY_2 = "tag:brnosaires.com,2026-01-02:/akce-2/"
+
+    def mark_for_resend(self):
+        with open(self.state, encoding="utf-8") as handle:
+            state = json.load(handle)
+        state["published"][self.ENTRY_2] = [publish_social.RESEND]
+        with open(self.state, "w", encoding="utf-8") as handle:
+            json.dump(state, handle)
+
+    def test_a_bootstrapped_article_marked_resend_goes_out_once(self):
+        self.write_feed(3)
+        self.run_main()
+        self.mark_for_resend()
+        self.run_main()
+        self.run_main()
+        self.assertEqual([t.split("\n")[0] for t in self.sent], ["Akce 2"])
+        self.assertEqual(self.read_state()[self.ENTRY_2], {"Nostr"})
+
+    def test_a_resend_is_dated_today_not_by_the_article(self):
+        # Dated by `published`, it would land weeks down every timeline.
+        self.write_feed(3)
+        self.run_main()
+        self.mark_for_resend()
+        self.run_main()
+        self.assertEqual(self.stamps, [publish_social.stable_created_at(None)])
+        self.assertNotEqual(self.stamps[0], publish_social.stable_created_at(
+            "2026-01-02T19:00:00+01:00"))
 
 
 class StableTimestamp(unittest.TestCase):
@@ -302,6 +370,24 @@ class NostrEvent(unittest.TestCase):
         self.assertEqual(event["tags"],
                          [["t", t] for t in publish_social.NOSTR_HASHTAGS])
         self.assertTrue(event["tags"], "an untagged note is invisible on Nostr")
+        self._verify(event)
+
+    def test_a_picture_adds_an_imeta_tag_the_id_covers(self):
+        # NIP-92: clients use it to know the URL in the text is an image.
+        try:
+            import coincurve  # noqa: F401
+        except ImportError:
+            self.skipTest("coincurve not installed (requirements-social.txt)")
+        image = "https://brnosaires.com/images/events/brunch%20milonga5.jpg"
+        event = publish_social.build_nostr_event(
+            f"Brunch\n\nhttps://brnosaires.com/x/\n\n{image}",
+            bytes.fromhex("11" * 32), created_at=1760000000, image=image)
+        self.assertIn(["imeta", f"url {image}", "m image/jpeg"], event["tags"])
+        self._verify(event)
+
+    def _verify(self, event):
+        from coincurve import PublicKeyXOnly
+        import hashlib
 
         recomputed = hashlib.sha256(json.dumps(
             [0, event["pubkey"], event["created_at"], event["kind"],
