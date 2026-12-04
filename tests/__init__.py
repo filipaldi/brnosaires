@@ -91,3 +91,40 @@ def build_site():
 def build_log():
     build_site()
     return _BUILD["log"]
+
+
+def content_events():
+    """Every published event in content/events, as the CMS left it.
+
+    A list of dicts: `path`, `meta` (front matter, values as strings), `slug`
+    (the address Pelican gives it) and `en` (True if an English twin exists).
+
+    Tests that need a real event pick one from here by what it is, instead of
+    naming it. An organiser deletes or renames an event in the CMS whenever
+    they need to; a test that had typed that slug out went red although the
+    site was right (a deleted course did exactly that in December 2026).
+    """
+    import glob
+    import re
+    from pelican.settings import DEFAULT_CONFIG
+    from pelican.utils import slugify
+
+    events = []
+    pattern = os.path.join(REPO_ROOT, "content", "events", "**", "*.md")
+    for path in sorted(glob.glob(pattern, recursive=True)):
+        if path.endswith(".en.md"):
+            continue
+        with open(path, encoding="utf-8") as handle:
+            match = re.match(r"---\n(.*?)\n---", handle.read(), re.S)
+        if not match:
+            continue
+        meta = dict(re.findall(r"^([\w-]+):[ \t]*(.*?)[ \t]*$", match.group(1), re.M))
+        if meta.get("lang", "cs") != "cs" or meta.get("status") in ("draft", "hidden"):
+            continue
+        # pelicanconf.py: SLUGIFY_SOURCE = "basename"
+        slug = meta.get("slug") or slugify(
+            os.path.splitext(os.path.basename(path))[0],
+            regex_subs=DEFAULT_CONFIG["SLUG_REGEX_SUBSTITUTIONS"])
+        events.append({"path": path, "meta": meta, "slug": slug,
+                       "en": os.path.exists(path[:-3] + ".en.md")})
+    return events

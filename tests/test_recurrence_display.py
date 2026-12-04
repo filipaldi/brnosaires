@@ -5,13 +5,29 @@ import re
 import unittest
 from html import unescape
 
-from tests import REPO_ROOT, build_site, plugin_path  # noqa: F401
+from tests import build_site, content_events, plugin_path  # noqa: F401
 
 import pelicanconf
 import recurring_events
 
-WEEKLY = "kurz-tango-1"
-ONE_OFF = "milonga-naplavka-09-2026"
+DAYS_EN = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+
+def pick_events():
+    """A weekly event with an English twin, and an event that does not repeat.
+
+    Chosen by what they are, not by name: the CMS deletes and renames events,
+    and a typed-out slug turned the suite red over a course that was simply
+    over. Sorted by path, so the same repo always tests the same two pages.
+    """
+    weekly = one_off = None
+    for event in content_events():
+        parts = recurring_events.recurrence_parts(event["meta"])
+        if weekly is None and event["en"] and parts and parts["freq"] == "weekly":
+            weekly = (event, parts["weekday"])
+        if one_off is None and not event["meta"].get("recurrence"):
+            one_off = event
+    return weekly, one_off
 
 def read(output, *parts):
     with open(os.path.join(output, *parts, "index.html"), encoding="utf-8") as handle:
@@ -133,38 +149,31 @@ class BuiltSite(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.output = build_site()
-
-    def source_metadata(self):
-        path = next(os.path.join(root, name)
-                    for root, _dirs, files in os.walk(os.path.join(REPO_ROOT, "content", "events"))
-                    for name in files if name == WEEKLY + ".md")
-        with open(path, encoding="utf-8") as handle:
-            lines = handle.read().split("\n")
-        end = lines.index("---", 1)
-        return {line.split(":", 1)[0]: line.split(":", 1)[1].strip()
-                for line in lines[1:end] if ":" in line}
+        (weekly, cls.weekday), one_off = pick_events()
+        cls.weekly, cls.weekly_meta = weekly["slug"], weekly["meta"]
+        cls.one_off = one_off["slug"]
 
     def test_the_czech_page_says_what_the_file_says(self):
-        expected = pelicanconf.recurrence_line(self.source_metadata(), "cs")
-        self.assertTrue(expected.startswith("každé úterý"), expected)
-        self.assertEqual(when_row(read(self.output, WEEKLY), "Kdy"), expected)
+        expected = pelicanconf.recurrence_line(self.weekly_meta, "cs")
+        self.assertTrue(expected.startswith("každ"), expected)
+        self.assertEqual(when_row(read(self.output, self.weekly), "Kdy"), expected)
 
     def test_the_english_page_says_what_the_file_says(self):
-        expected = pelicanconf.recurrence_line(self.source_metadata(), "en")
-        self.assertTrue(expected.startswith("every Tuesday"), expected)
-        self.assertEqual(when_row(read(self.output, "en", WEEKLY), "When"), expected)
+        expected = pelicanconf.recurrence_line(self.weekly_meta, "en")
+        self.assertTrue(expected.startswith("every " + DAYS_EN[self.weekday]), expected)
+        self.assertEqual(when_row(read(self.output, "en", self.weekly), "When"), expected)
 
     def test_the_structured_data_carries_the_schedule(self):
-        schedule = event_ld(read(self.output, WEEKLY)).get("eventSchedule")
+        schedule = event_ld(read(self.output, self.weekly)).get("eventSchedule")
         self.assertIsNotNone(schedule, "Google is still told this is one evening")
         self.assertEqual(schedule["repeatFrequency"], "P1W")
-        self.assertEqual(schedule["byDay"], "https://schema.org/Tuesday")
+        self.assertEqual(schedule["byDay"], "https://schema.org/" + DAYS_EN[self.weekday])
 
     def test_a_one_off_event_is_untouched(self):
-        html = read(self.output, ONE_OFF)
+        html = read(self.output, self.one_off)
         self.assertNotIn("eventSchedule", html)
         row = when_row(html, "Kdy")
-        self.assertIsNotNone(row, f"{ONE_OFF} lost its date row")
+        self.assertIsNotNone(row, f"{self.one_off} lost its date row")
         self.assertRegex(row, r"^\d{1,2}\. \d{2}\. \d{4}")
 
 if __name__ == "__main__":

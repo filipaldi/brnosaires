@@ -2,27 +2,51 @@
 import os
 import re
 import unittest
+from datetime import datetime, timedelta
 from html import unescape
 
-from tests import BUILD_CLOCK, build_site, plugin_path  # noqa: F401
+from tests import BUILD_CLOCK, build_site, content_events, plugin_path  # noqa: F401
 
 from calendarium.grouping import group_events
 
 LESSONS_PAGE = "tango-lekce-brno"
 
-RECURRING_CLASSES = {
-    "kurz-tango-1": "Úterý",
-    "kurz-tango-2-3": "Neděle",
-    "pravidelny-kurz-tango-2": "Pondělí",
-    "tango-pro-zacatecniky": "Středa",
-    "tango-pro-mirne-pokrocile": "Středa",
-    "tango-pro-pokrocile": "Středa",
-    "tango-javier-stredne-pokrocili-a-pokrocili": "Středa",
-    "stolarna-tangomania": "Pondělí",
-    "stolarna-tangomania-basic": "Pondělí",
-    "tango-4-a-vys-moderni-variace-09-2026": "Čtvrtek",
-}
-ONE_OFF_CLASSES = ("07-neotango-cedric-pavla", "tanguj-za-jeden-den")
+# What belongs in the schedule is read from the events themselves, never typed
+# out here. A copied list of real slugs went stale the moment an organiser
+# edited a class in the CMS (a deleted course turned the suite red although the
+# site was right) and was blind the other way: a new class missing from the
+# schedule passed, because nobody had added it to the list.
+#
+# The rule mirrors the widget on the lessons page (filter_by_type="class",
+# days="365", group_by="weekday"), on the pinned BUILD_CLOCK: a Czech class
+# with a recurrence rule that is still running on that day and starts within
+# the next 365 days. One-off classes are the ones with no rule at all.
+SCHEDULE_DAYS = 365
+DAY_NAMES = ("Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota", "Neděle")
+
+
+def classes_in_content():
+    """(recurring {slug: Czech day name}, one-off slugs) read from content/events."""
+    from recurring_events import recurrence_parts
+    now = datetime.strptime(BUILD_CLOCK, "%Y-%m-%d %H:%M:%S")
+    horizon = now + timedelta(days=SCHEDULE_DAYS)
+    recurring, one_off = {}, []
+    for event in content_events():
+        meta = event["meta"]
+        if meta.get("event-type") != "class":
+            continue
+        rule = recurrence_parts(meta)
+        if rule is None:
+            one_off.append(event["slug"])
+            continue
+        until = meta.get("recurrence-until")
+        if until and datetime.strptime(until, "%Y-%m-%d") < now:
+            continue
+        if datetime.strptime(meta["event-start"], "%Y-%m-%d %H:%M:%S") > horizon:
+            continue
+        recurring[event["slug"]] = DAY_NAMES[rule["weekday"]]
+    return recurring, one_off
+
 
 class _Event:
     def __init__(self, slug, start, recurrence=None):
@@ -109,28 +133,34 @@ class BuiltPage(unittest.TestCase):
         with open(os.path.join(cls.output, LESSONS_PAGE, "index.html"),
                   encoding="utf-8") as handle:
             cls.html = handle.read()
+        cls.recurring, cls.one_off = classes_in_content()
+
+    def test_the_content_has_regular_classes_to_check(self):
+        # Guards the reader above: if it ever finds nothing, every test below
+        # would pass on an empty list.
+        self.assertTrue(self.recurring, "no recurring class found in content/events")
 
     def links(self, slug):
         return len(re.findall(rf'href="[^"]*/{re.escape(slug)}/"', self.html))
 
     def test_every_regular_class_is_on_the_page(self):
-        missing = [slug for slug in RECURRING_CLASSES if not self.links(slug)]
+        missing = [slug for slug in self.recurring if not self.links(slug)]
         self.assertEqual(missing, [],
                          f"regular classes missing from the schedule; clock {BUILD_CLOCK}")
 
     def test_no_class_is_listed_twice(self):
-        twice = {slug: self.links(slug) for slug in RECURRING_CLASSES
+        twice = {slug: self.links(slug) for slug in self.recurring
                  if self.links(slug) > 1}
         self.assertEqual(twice, {}, f"a class repeats in the schedule: {twice}")
 
     def test_the_day_headings_are_there(self):
         text = " ".join(unescape(re.sub(r"<[^>]+>", " ", self.html)).split())
-        for day in sorted(set(RECURRING_CLASSES.values())):
+        for day in sorted(set(self.recurring.values())):
             with self.subTest(day):
                 self.assertIn(day, text)
 
     def test_a_one_off_lesson_is_not_in_the_schedule(self):
-        for slug in ONE_OFF_CLASSES:
+        for slug in self.one_off:
             with self.subTest(slug):
                 self.assertEqual(self.links(slug), 0,
                                  "a one-off reads as a weekly commitment")
