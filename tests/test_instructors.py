@@ -140,14 +140,23 @@ def event_ld(html):
 MIRROR_NON_TEACHER_KEYS = ("title", "url", "event-organiser")
 
 
-def profile_title(slug):
-    """The `title:` of `content/people/<slug>.md` — the name a reader sees."""
-    with open(os.path.join(PEOPLE_DIR, f"{slug}.md"), encoding="utf-8") as handle:
+def profile_title(slug, lang="cs"):
+    """The `title:` of the profile a reader in `lang` sees.
+
+    An English page takes the name from `<slug>.en.md` when there is one, and
+    that spelling can differ: "Petr Truhlar" in English, "Petr Truhlář" in
+    Czech. Falls back to the Czech profile, as the build does.
+    """
+    path = os.path.join(PEOPLE_DIR, f"{slug}.md")
+    translated = os.path.join(PEOPLE_DIR, f"{slug}.{lang}.md")
+    if lang != "cs" and os.path.isfile(translated):
+        path = translated
+    with open(path, encoding="utf-8") as handle:
         block = front_matter(handle.read().split("\n")) or []
     return fields(block).get("title", [""])[0]
 
 
-def joined(people, conjunction):
+def joined(people, conjunction, lang="cs"):
     """The profile titles as one line, the way the site joins them.
 
     `people_links.instructor_names` and article.html's instructor row both
@@ -157,7 +166,7 @@ def joined(people, conjunction):
     sits in which table is `Conjunction`'s business, and a test that took the
     word from the same table the page did would agree with any word at all.
     """
-    names = [profile_title(slug) for slug in people]
+    names = [profile_title(slug, lang) for slug in people]
     if len(names) < 2:
         return names[0] if names else ""
     return f"{', '.join(names[:-1])} {conjunction} {names[-1]}"
@@ -197,7 +206,9 @@ def taught_events():
         found.append({"path": path, "slug": source_slug(path, block),
                       "people": tuple(people),
                       "en": os.path.isfile(os.path.join(REPO_ROOT, path[:-3] + ".en.md"))})
-    return found
+    # os.walk lists directories in filesystem order, which differs between
+    # machines: unsorted, CI and a laptop tested different sample events.
+    return sorted(found, key=lambda event: event["path"])
 
 
 def sample_event(teachers, english=False):
@@ -394,7 +405,7 @@ class Header(unittest.TestCase):
     def test_the_english_header_joins_the_profile_titles_with_and(self):
         self.assertEqual(
             instructor_names(read(self.output, "en", self.page), "en"),
-            joined(self.people, "and"))
+            joined(self.people, "and", "en"))
 
 
 class StructuredData(unittest.TestCase):
