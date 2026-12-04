@@ -23,6 +23,7 @@ Vienna keeps one tango calendar for the whole city: milongas, practicas, classes
 <div class="calendar" data-card-mode="solid" data-card-width="m" data-text-size="s" data-group-by="none">
 <section class="week" role="list">
 <div class="event-card event-card--stretched" role="listitem">
+<div class="event-card__image el-frame-3x2"><img src="/images/tango-v-okoli/la-practica-del-lunes.jpg" alt="La Practica del Lunes" loading="lazy" /></div>
 <h3 class="event-card__title"><a href="https://tango-wien.at/en/event/la-practica-del-lunes-by-jorge-1">La Practica del Lunes</a> (practica)</h3>
 <p class="event-card__date">Monday</p>
 <p class="event-card__time">19:00–22:00</p>
@@ -30,6 +31,7 @@ Vienna keeps one tango calendar for the whole city: milongas, practicas, classes
 <p class="event-card__entry">Entry €12</p>
 </div>
 <div class="event-card event-card--stretched" role="listitem">
+<div class="event-card__image el-frame-3x2"><img src="/images/tango-v-okoli/milonga-jueves.jpg" alt="Milonga Jueves" loading="lazy" /></div>
 <h3 class="event-card__title"><a href="https://tango-wien.at/en/event/one-tango-at-milonga-jueves-join-1">Milonga Jueves</a></h3>
 <p class="event-card__date">Thursday</p>
 <p class="event-card__time">20:00–23:00</p>
@@ -37,6 +39,7 @@ Vienna keeps one tango calendar for the whole city: milongas, practicas, classes
 <p class="event-card__entry">Entry €13, under 30 €8</p>
 </div>
 <div class="event-card event-card--stretched" role="listitem">
+<div class="event-card__image el-frame-3x2"><img src="/images/tango-v-okoli/the-friday-milonga.jpg" alt="The Friday Milonga" loading="lazy" /></div>
 <h3 class="event-card__title"><a href="https://tango-wien.at/en/event/the-friday-milonga-galeria-ideal">The Friday Milonga</a></h3>
 <p class="event-card__date">Friday</p>
 <p class="event-card__time">21:00–1:00</p>
@@ -44,6 +47,7 @@ Vienna keeps one tango calendar for the whole city: milongas, practicas, classes
 <p class="event-card__entry">Entry €15, tighter budget €10</p>
 </div>
 <div class="event-card event-card--stretched" role="listitem">
+<div class="event-card__image el-frame-3x2"><img src="/images/tango-v-okoli/tango-brothers.jpg" alt="Tango Brothers Milonga" loading="lazy" /></div>
 <h3 class="event-card__title"><a href="https://tangobrothers.at/">Tango Brothers Milonga</a></h3>
 <p class="event-card__date">Some Saturdays</p>
 <p class="event-card__time">21:00–3:00</p>
