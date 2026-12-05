@@ -73,6 +73,11 @@
   <meta property="og:type" content="{{ _type }}">
   {% if SITEURL %}<meta property="og:url" content="{{ SITEURL }}/{{ _canonical_url }}">{% endif %}
   {% if _abs_img %}<meta property="og:image" content="{{ _abs_img }}">{% endif %}
+  {# Open Graph article section and tag: the post type and, for events, the
+     event type. scripts/publish_social.py turns them into Nostr hashtags;
+     the feed carries neither. #}
+  {% if article %}<meta property="article:section" content="{{ article.category }}">
+  {% if article.metadata.get('event-type') %}<meta property="article:tag" content="{{ article.metadata.get('event-type') | string | trim | lower }}">{% endif %}{% endif %}
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ _title }}">
