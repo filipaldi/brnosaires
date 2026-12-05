@@ -80,6 +80,7 @@ STRINGS = {
     "footer_ics_classes": "lekce .ics",
     "footer_ics_all": "vše .ics",
     "footer_feed": "novinky RSS",
+    "footer_nostr": "sledujte nás na Nostru",
 
     # --- page.html: evergreen month pages (/milongy-brno-<měsíc>/) ---
     "month_page_empty": "Na tenhle měsíc zatím žádné milongy vypsané nejsou.",

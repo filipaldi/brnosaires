@@ -120,43 +120,49 @@ def parse_feed(raw):
     return [e for e in entries if e["id"] and e["url"]]
 
 
-def page_image(url):
-    """The page's og:image URL, or None. Never raises.
+def page_meta(url):
+    """{"image": og:image URL, "description": SEO description}, each or None.
 
-    Read from the live page, like everything else here: the feed carries no
-    image, and og:image is the picture the site already chose for sharing
-    (a JPEG rendition, which every Nostr client can show).
+    Never raises. Read from the live page, like everything else here: the
+    feed carries neither. Both are what the editor already wrote for sharing:
+    the description is the SEO text from the CMS, og:image the picture (a
+    JPEG rendition, which every Nostr client can show).
     """
+    meta = {"image": None, "description": None}
     try:
         request = urllib.request.Request(url, headers={"User-Agent": "brnosaires-social"})
         with urllib.request.urlopen(request, timeout=20) as response:
             page = response.read(400_000).decode("utf-8", "replace")
-    except Exception as exc:  # noqa: BLE001 — a missing picture is not a failure
-        log(f"no image for {url}: {exc}")
-        return None
-    match = re.search(r'<meta\s+property="og:image"\s+content="([^"]+)"', page)
-    if not match:
-        return None
-    image = html.unescape(match.group(1)).strip()
-    return image if image.startswith("https://") else None
+    except Exception as exc:  # noqa: BLE001 — a bare post is not a failure
+        log(f"no image or description for {url}: {exc}")
+        return meta
+
+    def tag(attribute, name):
+        match = re.search(rf'<meta\s+{attribute}="{name}"\s+content="([^"]*)"', page)
+        return html.unescape(match.group(1)).strip() if match else ""
+
+    image = tag("property", "og:image")
+    meta["image"] = image if image.startswith("https://") else None
+    meta["description"] = (tag("name", "description")
+                           or tag("property", "og:description")) or None
+    return meta
 
 
-def compose(entry, image=None):
-    """Title, blank line, canonical URL, and the picture on its own line.
+def compose(entry, image=None, description=None):
+    """Title, the SEO description, canonical URL, the picture; blank lines between.
 
-    No summary: the feed carries the rendered article body, and a client that
-    unfurls links shows the description in its card anyway.
+    The description is the one the editor wrote for search and sharing, not
+    the feed's rendered article body. Without it the note was a title and a
+    bare link, and a client that does not unfurl links showed nothing more.
 
     The image URL goes into the text because that is how Nostr carries media:
-    a client shows an image URL in a note as the picture itself. Not every
-    client unfurls the article link, so without it most readers saw a bare
-    link. The `imeta` tag (NIP-92) built alongside tells clients what it is.
+    a client shows an image URL in a note as the picture itself. The `imeta`
+    tag (NIP-92) built alongside tells clients what it is.
 
-    No truncation: the 500-char cap was Mastodon's, and Nostr has none — the
-    announcement is the title and the canonical URL, whole.
+    No truncation: the 500-char cap was Mastodon's, and Nostr has none.
     """
-    text = f"{entry['title']}\n\n{entry['url']}"
-    return f"{text}\n\n{image}" if image else text
+    parts = [entry["title"], description, entry["url"], image]
+    return "\n\n".join(part for part in parts if part)
 
 
 # ---------------------------------------------------------------- nostr
@@ -427,8 +433,9 @@ def main():
 
     configured = False
     for entry in fresh:
-        image = page_image(entry["url"])
-        text = compose(entry, image)
+        meta = page_meta(entry["url"])
+        image = meta["image"]
+        text = compose(entry, image, meta["description"])
         results = []
         already = set(known.get(entry["id"], set()))
         if RESEND in already:

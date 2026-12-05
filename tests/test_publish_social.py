@@ -66,26 +66,47 @@ class Compose(unittest.TestCase):
                                "\n\nhttps://brnosaires.com/images/x.jpg")
 
 
-class PageImage(unittest.TestCase):
+class ComposeWithDescription(unittest.TestCase):
+    def test_title_description_link_picture(self):
+        # Without the description the note was a title and a bare link.
+        text = publish_social.compose(
+            {"title": "Brunch milonga", "url": "https://brnosaires.com/x/"},
+            "https://brnosaires.com/images/x.jpg", "Tango a brunch v Sesamu.")
+        self.assertEqual(text.split("\n\n"), [
+            "Brunch milonga", "Tango a brunch v Sesamu.",
+            "https://brnosaires.com/x/", "https://brnosaires.com/images/x.jpg"])
+
+
+class PageMeta(unittest.TestCase):
     def fetch(self, page):
         response = mock.MagicMock()
         response.__enter__.return_value.read.return_value = page.encode()
         with mock.patch("urllib.request.urlopen", return_value=response), \
              mock.patch.object(publish_social, "log", lambda message: None):
-            return publish_social.page_image("https://brnosaires.com/x/")
+            return publish_social.page_meta("https://brnosaires.com/x/")
 
     def test_reads_og_image(self):
         self.assertEqual(self.fetch(
-            '<meta property="og:image" content="https://brnosaires.com/a%20b.jpg?x=1&amp;y=2">'),
-            "https://brnosaires.com/a%20b.jpg?x=1&y=2")
+            '<meta property="og:image" content="https://brnosaires.com/a%20b.jpg?x=1&amp;y=2">'
+        )["image"], "https://brnosaires.com/a%20b.jpg?x=1&y=2")
 
-    def test_no_og_image_is_no_picture(self):
-        self.assertIsNone(self.fetch("<html></html>"))
+    def test_reads_the_seo_description(self):
+        self.assertEqual(self.fetch(
+            '<meta name="description" content="Tango &amp; brunch. DJ Peter.">'
+        )["description"], "Tango & brunch. DJ Peter.")
 
-    def test_a_failed_fetch_is_no_picture_not_a_crash(self):
+    def test_falls_back_to_og_description(self):
+        self.assertEqual(self.fetch(
+            '<meta property="og:description" content="Jen og.">')["description"], "Jen og.")
+
+    def test_a_page_without_them_gives_none(self):
+        self.assertEqual(self.fetch("<html></html>"), {"image": None, "description": None})
+
+    def test_a_failed_fetch_gives_none_not_a_crash(self):
         with mock.patch("urllib.request.urlopen", side_effect=OSError("down")), \
              mock.patch.object(publish_social, "log", lambda message: None):
-            self.assertIsNone(publish_social.page_image("https://brnosaires.com/x/"))
+            self.assertEqual(publish_social.page_meta("https://brnosaires.com/x/"),
+                             {"image": None, "description": None})
 
 
 class _Harness(unittest.TestCase):
@@ -126,7 +147,8 @@ class _Harness(unittest.TestCase):
             return True
 
         with mock.patch.object(publish_social, "post_nostr", fake_nostr), \
-             mock.patch.object(publish_social, "page_image", lambda url: None), \
+             mock.patch.object(publish_social, "page_meta",
+                               lambda url: {"image": None, "description": None}), \
              mock.patch.object(publish_social, "log", lambda message: None), \
              mock.patch("sys.argv", ["publish_social.py",
                                      "--feed-url", self.feed_path,
@@ -229,7 +251,8 @@ class Failure(_Harness):
             return len(calls) > 1  # fails the first time, succeeds after
 
         with mock.patch.object(publish_social, "post_nostr", flaky), \
-             mock.patch.object(publish_social, "page_image", lambda url: None), \
+             mock.patch.object(publish_social, "page_meta",
+                               lambda url: {"image": None, "description": None}), \
              mock.patch.object(publish_social, "log", lambda message: None), \
              mock.patch("sys.argv", ["publish_social.py", "--feed-url",
                                      self.feed_path, "--state", self.state]):
