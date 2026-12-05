@@ -78,7 +78,27 @@ DEFAULT_RELAYS = ",".join((
 # Fixed, not derived: the feed's categories are build folders ("07",
 # "classes", "2026-marathon") and say nothing to a reader. The site is about
 # one subject, so the subject is the same on every post.
-NOSTR_HASHTAGS = ("tango", "milonga", "brno")
+NOSTR_HASHTAGS = ("tango", "argentinetango", "brno")
+
+# One more hashtag by what the post is: the event type for events (the
+# page's article:tag), else the post type (article:section). People follow
+# #milonga to find milongas, so a workshop tagged #milonga is noise to them.
+# Lowercase, as clients match hashtags lowercased (NIP-24).
+NOSTR_TYPE_HASHTAGS = {
+    "milonga": "milonga",
+    "praktika": "praktika",
+    "neolonga": "neolonga",
+    "class": "tangoclass",
+    "workshop": "tangoworkshop",
+    "announcement": "tangonews",
+    "curiosity": "tangoculture",
+}
+
+
+def hashtags(kind=None):
+    """The base hashtags plus the one for this post's type, if known."""
+    extra = NOSTR_TYPE_HASHTAGS.get((kind or "").strip().lower())
+    return list(NOSTR_HASHTAGS) + ([extra] if extra else [])
 
 # Newest first in the feed; never send more than this in one run even if the
 # state file is stale, so a mistake cannot become a flood.
@@ -128,7 +148,7 @@ def page_meta(url):
     the description is the SEO text from the CMS, og:image the picture (a
     JPEG rendition, which every Nostr client can show).
     """
-    meta = {"image": None, "description": None}
+    meta = {"image": None, "description": None, "kind": None}
     try:
         request = urllib.request.Request(url, headers={"User-Agent": "brnosaires-social"})
         with urllib.request.urlopen(request, timeout=20) as response:
@@ -145,10 +165,12 @@ def page_meta(url):
     meta["image"] = image if image.startswith("https://") else None
     meta["description"] = (tag("name", "description")
                            or tag("property", "og:description")) or None
+    # The event type when the page has one, else the post type.
+    meta["kind"] = tag("property", "article:tag") or tag("property", "article:section") or None
     return meta
 
 
-def compose(entry, image=None, description=None):
+def compose(entry, image=None, description=None, tags=None):
     """Title, the SEO description, canonical URL, the picture; blank lines between.
 
     The description is the one the editor wrote for search and sharing, not
@@ -159,9 +181,13 @@ def compose(entry, image=None, description=None):
     a client shows an image URL in a note as the picture itself. The `imeta`
     tag (NIP-92) built alongside tells clients what it is.
 
+    The hashtags go into the text as well as the `t` tags: some clients make
+    a hashtag clickable only when it is in the text.
+
     No truncation: the 500-char cap was Mastodon's, and Nostr has none.
     """
-    parts = [entry["title"], description, entry["url"], image]
+    line = " ".join(f"#{tag}" for tag in tags or [])
+    parts = [entry["title"], description, entry["url"], line, image]
     return "\n\n".join(part for part in parts if part)
 
 
@@ -263,7 +289,7 @@ def _relay_accepted(reply, event_id):
             and message[2] is True)
 
 
-def build_nostr_event(text, secret, created_at=None, image=None):
+def build_nostr_event(text, secret, created_at=None, image=None, tags=None):
     """The signed NIP-01 event, built in one place so the id can be tested.
 
     The id is a hash over the tags as well as the content, so tags added to
@@ -282,7 +308,7 @@ def build_nostr_event(text, secret, created_at=None, image=None):
     # state file or a rejected push — produces the identical id, which relays
     # already hold and drop.
     created_at = int(created_at if created_at is not None else time.time())
-    tags = [["t", tag] for tag in NOSTR_HASHTAGS]
+    tags = [["t", tag] for tag in (tags or NOSTR_HASHTAGS)]
     if image:
         mime = mimetypes.guess_type(image.split("?")[0])[0] or "image/jpeg"
         tags.append(["imeta", f"url {image}", f"m {mime}"])
@@ -302,7 +328,7 @@ def build_nostr_event(text, secret, created_at=None, image=None):
     }
 
 
-def post_nostr(text, dry_run, created_at=None, image=None):
+def post_nostr(text, dry_run, created_at=None, image=None, tags=None):
     secret = None
     try:
         secret = _nostr_key()
@@ -319,7 +345,7 @@ def post_nostr(text, dry_run, created_at=None, image=None):
         log("coincurve / websocket-client not installed — skipping Nostr")
         return False
 
-    event = build_nostr_event(text, secret, created_at, image)
+    event = build_nostr_event(text, secret, created_at, image, tags)
     event_id = event["id"]
 
     relays = [r.strip() for r in
@@ -435,7 +461,8 @@ def main():
     for entry in fresh:
         meta = page_meta(entry["url"])
         image = meta["image"]
-        text = compose(entry, image, meta["description"])
+        tags = hashtags(meta["kind"])
+        text = compose(entry, image, meta["description"], tags)
         results = []
         already = set(known.get(entry["id"], set()))
         if RESEND in already:
@@ -449,7 +476,7 @@ def main():
             if name in already:
                 continue  # this one already has it; only the other still owes
             try:
-                outcome = sender(text, args.dry_run, created_at, image=image)
+                outcome = sender(text, args.dry_run, created_at, image=image, tags=tags)
             except Exception as exc:  # noqa: BLE001
                 log(f"{name} failed for {entry['url']}: {exc}")
                 outcome = False

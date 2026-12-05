@@ -77,6 +77,34 @@ class ComposeWithDescription(unittest.TestCase):
             "https://brnosaires.com/x/", "https://brnosaires.com/images/x.jpg"])
 
 
+class Hashtags(unittest.TestCase):
+    def test_an_event_gets_its_event_type(self):
+        self.assertEqual(publish_social.hashtags("workshop"),
+                         ["tango", "argentinetango", "brno", "tangoworkshop"])
+
+    def test_a_workshop_is_not_tagged_milonga(self):
+        # People follow #milonga to find milongas.
+        self.assertNotIn("milonga", publish_social.hashtags("workshop"))
+        self.assertIn("milonga", publish_social.hashtags("milonga"))
+
+    def test_curiosities_and_announcements_get_their_own(self):
+        self.assertIn("tangoculture", publish_social.hashtags("curiosity"))
+        self.assertIn("tangonews", publish_social.hashtags("announcement"))
+
+    def test_unknown_or_missing_type_gets_the_base_only(self):
+        for kind in (None, "", "something-new"):
+            self.assertEqual(publish_social.hashtags(kind),
+                             list(publish_social.NOSTR_HASHTAGS))
+
+    def test_hashtags_are_in_the_text_before_the_picture(self):
+        text = publish_social.compose(
+            {"title": "Milonga", "url": "https://brnosaires.com/x/"},
+            "https://brnosaires.com/x.jpg", "Popis.", ["tango", "milonga"])
+        self.assertEqual(text.split("\n\n"), [
+            "Milonga", "Popis.", "https://brnosaires.com/x/",
+            "#tango #milonga", "https://brnosaires.com/x.jpg"])
+
+
 class PageMeta(unittest.TestCase):
     def fetch(self, page):
         response = mock.MagicMock()
@@ -95,18 +123,27 @@ class PageMeta(unittest.TestCase):
             '<meta name="description" content="Tango &amp; brunch. DJ Peter.">'
         )["description"], "Tango & brunch. DJ Peter.")
 
+    def test_the_event_type_wins_over_the_post_type(self):
+        self.assertEqual(self.fetch(
+            '<meta property="article:section" content="event">'
+            '<meta property="article:tag" content="praktika">')["kind"], "praktika")
+
+    def test_the_post_type_when_there_is_no_event_type(self):
+        self.assertEqual(self.fetch(
+            '<meta property="article:section" content="curiosity">')["kind"], "curiosity")
+
     def test_falls_back_to_og_description(self):
         self.assertEqual(self.fetch(
             '<meta property="og:description" content="Jen og.">')["description"], "Jen og.")
 
     def test_a_page_without_them_gives_none(self):
-        self.assertEqual(self.fetch("<html></html>"), {"image": None, "description": None})
+        self.assertEqual(self.fetch("<html></html>"), {"image": None, "description": None, "kind": None})
 
     def test_a_failed_fetch_gives_none_not_a_crash(self):
         with mock.patch("urllib.request.urlopen", side_effect=OSError("down")), \
              mock.patch.object(publish_social, "log", lambda message: None):
             self.assertEqual(publish_social.page_meta("https://brnosaires.com/x/"),
-                             {"image": None, "description": None})
+                             {"image": None, "description": None, "kind": None})
 
 
 class _Harness(unittest.TestCase):
@@ -139,7 +176,7 @@ class _Harness(unittest.TestCase):
         return {key: set(value) for key, value in published.items()}
 
     def run_main(self, nostr=True, argv=None):
-        def fake_nostr(text, dry_run, created_at=None, image=None):
+        def fake_nostr(text, dry_run, created_at=None, image=None, tags=None):
             if not nostr:
                 return None
             self.sent.append(text)
@@ -148,7 +185,7 @@ class _Harness(unittest.TestCase):
 
         with mock.patch.object(publish_social, "post_nostr", fake_nostr), \
              mock.patch.object(publish_social, "page_meta",
-                               lambda url: {"image": None, "description": None}), \
+                               lambda url: {"image": None, "description": None, "kind": None}), \
              mock.patch.object(publish_social, "log", lambda message: None), \
              mock.patch("sys.argv", ["publish_social.py",
                                      "--feed-url", self.feed_path,
@@ -246,13 +283,13 @@ class Failure(_Harness):
 
         calls = []
 
-        def flaky(text, dry_run, created_at=None, image=None):
+        def flaky(text, dry_run, created_at=None, image=None, tags=None):
             calls.append(text)
             return len(calls) > 1  # fails the first time, succeeds after
 
         with mock.patch.object(publish_social, "post_nostr", flaky), \
              mock.patch.object(publish_social, "page_meta",
-                               lambda url: {"image": None, "description": None}), \
+                               lambda url: {"image": None, "description": None, "kind": None}), \
              mock.patch.object(publish_social, "log", lambda message: None), \
              mock.patch("sys.argv", ["publish_social.py", "--feed-url",
                                      self.feed_path, "--state", self.state]):
@@ -404,7 +441,9 @@ class NostrEvent(unittest.TestCase):
         image = "https://brnosaires.com/images/events/brunch%20milonga5.jpg"
         event = publish_social.build_nostr_event(
             f"Brunch\n\nhttps://brnosaires.com/x/\n\n{image}",
-            bytes.fromhex("11" * 32), created_at=1760000000, image=image)
+            bytes.fromhex("11" * 32), created_at=1760000000, image=image,
+            tags=publish_social.hashtags("milonga"))
+        self.assertIn(["t", "milonga"], event["tags"])
         self.assertIn(["imeta", f"url {image}", "m image/jpeg"], event["tags"])
         self._verify(event)
 
