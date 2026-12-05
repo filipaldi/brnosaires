@@ -25,6 +25,13 @@ STATIC_PATHS = [
     # redirect, so a static file is the whole implementation.
     "extra/nostr.json",
 ]
+
+# The site's Nostr profile, linked from the footer so a reader can follow the
+# announcements scripts/publish_social.py posts. The npub of the key in
+# extra/nostr.json; njump.me shows it to people without a Nostr client and
+# hands it to one when they have it.
+NOSTR_PROFILE_URL = (
+    "https://njump.me/npub1uc7rqy465lww559qvlur976cuvlggtrmqpv70rynuavq5z0kmmss68hpzm")
 THEME_STATIC_PATHS = ["static"]
 
 THEME = "theme"

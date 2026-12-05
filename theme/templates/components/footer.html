@@ -80,6 +80,9 @@
         {% if FEED_ALL_RSS %}
         <li><a href="/{{ FEED_ALL_RSS }}">{{ 'footer_feed' | t(_flang) }}</a></li>
         {% endif %}
+        {% if NOSTR_PROFILE_URL %}
+        <li><a href="{{ NOSTR_PROFILE_URL }}" rel="me noopener">{{ 'footer_nostr' | t(_flang) }}</a></li>
+        {% endif %}
       </ul>
     </section>
 

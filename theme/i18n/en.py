@@ -81,6 +81,7 @@ STRINGS = {
     "footer_ics_classes": "classes .ics",
     "footer_ics_all": "all .ics",
     "footer_feed": "what's new RSS",
+    "footer_nostr": "follow us on Nostr",
 
     # --- page.html: evergreen month pages (/milongy-brno-<month>/) ---
     "month_page_empty": "No milongas listed for this month yet.",
