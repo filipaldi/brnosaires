@@ -3,14 +3,7 @@
       VIEWPORT-BASED SCALING SYSTEM
       ============================================ */
 
-   /* Fluid legibility curve. The middle term (0.08rem ≈ 1.28px at default
-      root font-size) is the steady-state base unit across the mid viewport
-      band; below ~640px the 0.2vw lower-bound expression takes over and
-      shrinks --size with the viewport; above ~2133px the 0.06vw expression
-      takes over and lets it grow again. Replaces the previous five-band
-      @media --const swap. Anchors the curve to rem (not px) so OS-level
-      font-size preference still scales the whole system. */
-   --size: clamp(0.058vw, 0.072rem, 0.18vw);
+   --size: max(0.051rem, clamp(0.058vw, 0.072rem, 0.18vw));
 
    /* ============================================
       SIZE SCALE
