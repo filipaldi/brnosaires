@@ -485,3 +485,13 @@ AUTHORS_SAVE_AS = ""
 ARCHIVES_SAVE_AS = ""
 TAGS_SAVE_AS = ""
 TAG_SAVE_AS = ""
+
+MARKDOWN = {
+    "extension_configs": {
+        "markdown.extensions.codehilite": {"css_class": "highlight"},
+        "markdown.extensions.extra": {},
+        "markdown.extensions.meta": {},
+        "markdown.extensions.nl2br": {},
+    },
+    "output_format": "html5",
+}
