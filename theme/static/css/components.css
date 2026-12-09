@@ -525,15 +525,10 @@ input[type="checkbox"]:checked + span {
   margin-bottom: var(--size-xs);
 }
 
-/* Six-cell footer grid: brand + 3 nav groups + subscribe + months.
-   auto-fit + minmax lets it lay out as 6 columns when room permits and
-   collapses gracefully to 5/4/3/2/1 on narrower viewports. The minmax
-   anchor (~120px) is the smallest width that keeps the longest single
-   label ("Školy a lektorství") on one line. No media queries authored. */
 .site-footer__groups {
   display: grid;
   gap: var(--size-l);
-  grid-template-columns: repeat(auto-fit, minmax(var(--size-2xl), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(var(--size-3xl), 1fr));
 }
 
 /* Months sit in a narrow auto-fit column, so the cluster's flex-wrap breaks
