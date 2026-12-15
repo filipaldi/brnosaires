@@ -1,7 +1,7 @@
 ---
 lang: cs
 title: Praktika na Stolárně
-description: Praktikomilonga na Stolárně se přesouvá přes léto na každé pondělí. Začátečníci i pokročilí.
+description: Praktikomilonga na Stolárně každé pondělí. Pro všechny úrovně.
 preview_image: /images/classes/praktika-stolarna.avif
 event-type: praktika
 event-start: 2027-01-04 20:15:00
