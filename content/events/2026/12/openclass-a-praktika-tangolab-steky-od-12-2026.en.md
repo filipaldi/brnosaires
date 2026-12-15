@@ -1,21 +1,22 @@
 ---
 lang: en
 title: Practise TangoLab Steky
-date: 2026-11-21 12:05:00
-category: event
-author: Lenka Pláteníková
 description: From 6pm to 7pm, open class on a specific topic, then open training for all dancers.
 preview_image: /images/Baner HEX praktika.png
 event-type: praktika
 event-start: 2026-12-01 18:00:00
 event-end: 2026-12-01 21:00:00
+recurrence: weekly
+recurrence-until: 2026-12-22
 event-venue: HEX Gallery
 event-street: Lidická 63a
 event-locality: Brno
 event-organiser: TangoLab Štěky
 entry: 80 CZK
 event-url: https://tangolabsteky.webnode.cz/
-recurrence: weekly
+category: event
+date: 2026-11-21 12:05:00
+author: Lenka Pláteníková
 slug: praktika_tangolab_utery_od_12_2026
 ---
 
