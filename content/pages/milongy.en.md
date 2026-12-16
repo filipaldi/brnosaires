@@ -1,5 +1,5 @@
 ---
-title: Milongas in Brno: dance-floor dates 2026 - Tango Brno
+title: Milongas in Brno. Dance-floor dates 2026 - Tango Brno
 date: 2026-01-17 18:00:00
 lang: en
 slug: tango-milongy-brno

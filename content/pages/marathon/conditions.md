@@ -4,6 +4,7 @@ date: 2025-07-07T14:30:00+00:00
 slug: marathon-conditions
 description: Marathon conditions. Fullpass rules, venue conduct, photos and cancellations. Read before you register.
 author: Filip Paldia
+translate: false
 ---
 
 # Conditions - PLEASE READ BEFORE YOU REGISTER!

@@ -11,7 +11,12 @@
    `_is_marathon` (below) is a separate, purely *layout* signal — which nav and
    <body data-section> to use. Don't conflate it with the language test. #}
 {% set _obj = article if article is defined else page if page is defined else none %}
-{% set _no_translate = (_obj is not none and _obj.metadata is defined and _obj.metadata.get('translate') is sameas false) %}
+{# The flag arrives as a real `False` from EXTRA_PATH_METADATA or as the
+   string "false" from a file's own front matter — Markdown metadata is
+   always text. Both spellings mean the same thing (see the comment above),
+   so both have to work here. #}
+{% set _translate_flag = _obj.metadata.get('translate') if (_obj is not none and _obj.metadata is defined) else none %}
+{% set _no_translate = (_translate_flag is sameas false) or (_translate_flag is string and _translate_flag | lower == 'false') %}
 {% set _is_marathon = (page is defined and (page.section == 'marathon' or 'marathon' in page.url)) or (article is defined and 'marathon' in article.url) %}
 {% set page_lang = 'en' if _no_translate else (_obj.lang if _obj else DEFAULT_LANG) %}
 {% set _og_locale = {'cs': 'cs_CZ', 'en': 'en_GB'}.get(page_lang, 'cs_CZ') %}

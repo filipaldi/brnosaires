@@ -4,7 +4,7 @@ slug: neolonga-na-stolarne
 date: 2026-05-26 00:00:00
 series: neolonga-na-stolarne
 preview_image: /images/events/2026/neolonga.avif
-description: Neolongy v Brně: tango nuevo, neo tango i současná hudba na Stolárně. Pravidelně nepravidelná série s klasickou strukturou tand a cortin.
+description: Neolongy v Brně. Tango nuevo, neo tango i současná hudba na Stolárně. Pravidelně nepravidelná série s klasickou strukturou tand a cortin.
 author: Lenka Pláteníková
 ---
 

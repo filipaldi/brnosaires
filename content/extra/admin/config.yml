@@ -422,7 +422,119 @@ collections:
         i18n: duplicate
       - { name: body, label: Text, widget: markdown, modes: [raw], i18n: true }
 
-  # Stránky obsahují widget tagy a ruční `url:`/`save_as:` override. Editují se
-  # zatím ručně — až po round-trip testu, který prokáže, že uložení stránky
-  # s <widget-calendar/> nezmění ani bajt. Marathon sub-web (translate: false)
-  # sem taky zatím nepatří.
+  # Stránky: 67 souborů, 232 widget tagů — proto modes: [raw] jako všude.
+  # Pole odpovídají tomu, co soubory už dnes nesou (hlídá to test Pages):
+  # Sveltia zapisuje jen deklarovaná pole, takže chybějící pole (month,
+  # series, save_as) by první uložení vymazalo z existujících souborů.
+  - name: pages
+    label: Stránky
+    label_singular: Stránku
+    folder: content/pages
+    # Stránky leží přímo ve složce i v podsložkách (events/, glossary/,
+    # series/), ale Sveltia folder-kolekce ve výchozím stavu podsložky
+    # nevidí. nested + subfolders: false: soubory jsou záznamy se svým
+    # jménem, složky jen seskupují. depth: 2 = nejvýše jedna úroveň
+    # podsložky; hlubší soubor by CMS tiše neviděl (hlídá to test).
+    nested:
+      depth: 2
+      subfolders: false
+    # Novou stránku lze zařadit do existující podsložky a existující
+    # přesunout. Přesun mění jen místo souboru v repu — adresu na webu
+    # nese slug, takže se stránka nikam nepřestěhuje.
+    meta: { path: {} }
+    # Marathon je anglický sub-web (translate: false). Přes tuhle
+    # dvojjazyčnou kolekci by dostal /en/ dvojče, které mít nesmí.
+    # Vylušují ho až vlastní soubory (translate: false ve front matter)
+    # plus tenhle filtr — jinak by filtr viděl jen prázdné pole, které
+    # žádný pages soubor nemá.
+    filter: { field: translate, value: null }
+    # Absolutní cesta, ne dědění globálního nastavení. Bez ní Sveltia
+    # nahrála obrázek do složky podle `path:` vedle .md a do front matteru
+    # dala cestu `<slug>/<soubor>`; `colocated_images` bere jen holé jméno
+    # souboru, takže z toho byl 404. Vede lomítko = od kořenu repa.
+    media_folder: /content/images
+    public_folder: /images
+    create: true
+    format: yaml-frontmatter
+    extension: md
+    i18n: true
+    summary: "{{title}}"
+    sortable_fields: [title, date]
+    fields:
+      - name: lang
+        label: Jazyk
+        widget: hidden
+        # NOT optional — viz komentář u Akcí: Pelican páruje cz soubor a
+        # .en.md dvojče přes slug + lang, jinak build spadne.
+        default: '{{locale}}'
+        i18n: translate
+      - { name: title, label: Název, widget: string, i18n: true }
+      - name: date
+        label: Datum publikace
+        widget: datetime
+        format: YYYY-MM-DD HH:mm:ss
+        default: '{{now}}'
+        i18n: duplicate
+        hint: Nech být. Vyplní se samo.
+      - name: save_as
+        label: Výstupní soubor
+        widget: string
+        required: false
+        i18n: true
+        hint: Kam Pelican stránku fyzicky uloží. Vyplňuj jen u výjimek, jako index.html.
+      - name: url
+        label: Výstupní adresa
+        widget: string
+        required: false
+        i18n: true
+        hint: Adresa stránky, jen u výjimek. Prázdné pole se nezapisuje.
+      - name: month
+        label: Měsíc
+        widget: number
+        required: false
+        i18n: duplicate
+        hint: Číslo měsíce (1 až 12), jen u měsíčních přehledů milong. Jinde nech prázdné.
+      - name: series
+        label: Série
+        widget: select
+        required: false
+        i18n: duplicate
+        options: [milonga-adrinela, milonga-rockwine, milonga-u-draka, neolonga-na-stolarne, tango-pizza]
+        hint: Jen u hub-stránky série v podsložce series/.
+      - name: description
+        label: Krátký popis
+        widget: text
+        i18n: true
+        hint: Do ~200 znaků. Jde do Googlu a do náhledu na sítích.
+      - name: author
+        label: Autor
+        widget: relation
+        collection: people
+        value_field: title
+        dropdown_threshold: 1
+        default: Filip Paldia
+        required: false
+        i18n: duplicate
+      - name: preview_image
+        label: Náhledový obrázek
+        widget: image
+        required: false
+        i18n: duplicate
+        hint: 1200×630. Nahraj v jakémkoli formátu — robot ho převede na .avif.
+      - name: body
+        label: Text
+        widget: markdown
+        modes: [raw]
+        i18n: true
+      - name: slug
+        label: Vlastní adresa (nepovinné)
+        widget: string
+        required: false
+        i18n: duplicate
+        # Jen znaky, které starší ručně psané slugy už mají, aby šly dál
+        # uložit — jako u Akcí. Adresa stránky se jinak bere ze jména
+        # souboru (SLUGIFY_SOURCE = "basename").
+        pattern: ['^[A-Za-z0-9_-]*$', 'Jen písmena bez diakritiky, číslice a pomlčky. Žádná tečka ani webová adresa.']
+        hint: >-
+          Nech prázdné, pokud má adresa zůstat podle jména souboru. Česká i
+          anglická verze musí mít stejnou.
