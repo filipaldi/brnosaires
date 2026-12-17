@@ -740,3 +740,47 @@ class Pages(unittest.TestCase):
                    if re.match(r"^    (folder|path):\s*", line) and "marathon" in line]
         self.assertEqual(offered, [],
                          f"a collection offers marathon files directly: {offered}")
+
+
+class SveltiaPin(unittest.TestCase):
+    """The pages collection needs `nested.subfolders` (#74).
+
+    Sveltia 0.208.x and older answer "Nested collections are not yet
+    supported" and list only the files in the root folder. 0.209.0 is the
+    first build whose dist code reads `nested.subfolders`.
+    """
+
+    MINIMUM = (0, 209, 0)
+    ADMIN_PAGE = os.path.join(REPO_ROOT, "content", "extra", "admin", "index.html")
+
+    def pinned_version(self):
+        with open(self.ADMIN_PAGE, encoding="utf-8") as handle:
+            match = re.search(r"@sveltia/cms@(\d+)\.(\d+)\.(\d+)/dist/", handle.read())
+        self.assertIsNotNone(match, "the admin page pins no Sveltia version")
+        return tuple(int(part) for part in match.groups())
+
+    def test_the_pin_supports_nested_collections(self):
+        self.assertGreaterEqual(
+            self.pinned_version(), self.MINIMUM,
+            "the pinned Sveltia ignores `nested`; the pages collection would list root files only")
+
+
+class PagesFrontMatterOrder(unittest.TestCase):
+    """Sveltia writes keys in the declared field order. A page whose keys
+    are in another order shows a diff on the first save with no edit, and
+    a save of a Czech page rewrites its English twin the same way."""
+
+    def test_the_index_twin_keys_follow_the_field_order(self):
+        declared = Pages().field_names()
+        path = os.path.join(REPO_ROOT, "content", "pages", "index.en.md")
+        with open(path, encoding="utf-8") as handle:
+            file_lines = handle.read().split("\n")
+        keys = []
+        for line in file_lines[1:]:
+            if line.strip() == "---":
+                break
+            match = re.match(r"^([A-Za-z_][\w-]*):", line)
+            if match:
+                keys.append(match.group(1))
+        expected = sorted(keys, key=declared.index)
+        self.assertEqual(keys, expected, "index.en.md keys are not in the declared field order")
