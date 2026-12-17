@@ -22,6 +22,7 @@ COLLECTION_FOLDERS = (
     "content/announcements",
     "content/curiosities",
     "content/people",
+    "content/pages/events",
 )
 
 KEY_LINE = re.compile(r"^([A-Za-z_][\w-]*): ?(.*)$")
