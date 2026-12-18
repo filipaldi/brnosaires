@@ -44,6 +44,8 @@ output/tango-pizza-sesamo-2026-04-29/index.html   ← vyrenderované HTML
 output/tango-pizza-sesamo-2026-04-29/index.md     ← čisté Markdown zrcadlo
 ```
 
+Zrcadlí se i anglické stránky, ale jen ty se skutečným překladem. Stránka s ručně napsaným `foo.en.md` dostane `output/en/<slug>/index.md` s anglickým tělem. Stránka, kterou `i18n_fallback` jen naklonoval z češtiny, žádné zrcadlo nemá: její tělo je české, takže by pod anglickou adresou ležel český text. Rozlišuje se podle `source_path`: končí-li na `.en.md`, jde o skutečný překlad. Domovská stránka se zapisuje jako `output/en/index.md`. Vlajka `llm_mirror: false` platí i pro anglický překlad.
+
 Každý `.md` obsahuje:
 
 1. **Discovery marker ve stylu Mintlify** - `> For a complete page index, fetch {SITEURL}/llms.txt`. Říká LLM, který přistál na jediné stránce, kde najde index celého korpusu.
