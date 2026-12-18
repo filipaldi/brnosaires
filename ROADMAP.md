@@ -4,7 +4,7 @@ Plan confirmed by Filip: 2026-12-18
 
 > Vydání jdou po linkách. Každé vydání má jednu tému; issue, které do témy nepatří, jde do další linky. PR cílí do release větve své linky, nikdy do `main`. Vlastní soubor product manager a každá změna jde přes PR.
 >
-> Linky se vedou jen tři: vydaná, aktuální, další. Zbytek backlogu linku nedostává — čeká v issues, dokud se jeho řada nedostane. Priorita jednotlivých úkolů žije dál v pinned issues a v otevřeném milestone (viz [AGENTS.md](AGENTS.md#planning-what-gets-worked-on-next)). Roadmap drží tvary vydání, ne frontu úkolů — proto tu není pořadí ani skóre.
+> Linky se vedou jen tři: vydaná, aktuální, další. Zbytek backlogu linku nedostává — čeká v issues, dokud se jeho řada nedostane. Pořadí úkolů dávají labely issues: plán jsou issues s labelem `planned`, pořadí (value + advantage + trust) ÷ scope (viz [AGENTS.md](AGENTS.md#planning-what-gets-worked-on-next)). Milestony plán nenesou. Roadmap drží tvary vydání, ne frontu úkolů — proto tu není pořadí ani skóre.
 
 ## Vydaná linka — Čitelnost a vizuál
 
