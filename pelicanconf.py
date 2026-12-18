@@ -437,7 +437,7 @@ PLUGIN_PATHS = ["plugins"]
 # czech_typography comes after title_as_h1 — the h1 it injects from `title:`
 # is body HTML too. Before llm_ally, whose mirrors read the source files and
 # keep plain spaces.
-PLUGINS = ["colocated_images", "feed_one_language", "calendarium", "recurring_events", "article_filter", "widget_processor", "i18n_fallback", "people_links", "title_as_h1", "czech_typography", "og_image", "nav_from_docs", "pelican.plugins.sitemap", "llm_ally"]
+PLUGINS = ["colocated_images", "feed_one_language", "calendarium", "recurring_events", "article_filter", "widget_processor", "i18n_fallback", "people_links", "front_matter_quotes", "title_as_h1", "czech_typography", "og_image", "nav_from_docs", "pelican.plugins.sitemap", "llm_ally"]
 
 SITEMAP = {
     "format": "xml",

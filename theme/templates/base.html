@@ -36,7 +36,14 @@
   {% set _desc = (article.description if article is defined and article.description
                   else article.summary if article is defined
                   else page.description if page is defined and page.description
-                  else _site_desc) | striptags | truncate(200) %}
+                  else _site_desc) %}
+  {# The Markdown reader keeps a YAML wrapper pair of quotes in the value (#64),
+     and the attribute below would close on it: the page would serve an empty
+     description. Strip one wrapper pair before printing. #}
+  {% if _desc|length > 1 and _desc[0] == _desc[-1] and _desc[0] in ['"', "'"] %}
+    {% set _desc = _desc[1:-1] %}
+  {% endif %}
+  {% set _desc = _desc | striptags | truncate(200) %}
   <meta name="description" content="{{ _desc }}">{# previously hardcoded sitewide — now per-page #}
   {# og:image / twitter:image read `og_image`, NOT `preview_image`. Link
      scrapers do not decode AVIF, so plugins/og_image.py derives a JPEG twin of
