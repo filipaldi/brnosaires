@@ -85,9 +85,11 @@ def _page_lang_for(content_object, settings):
     front-matter — the marathon folders, set via EXTRA_PATH_METADATA) -> 'en';
     everything else -> its Lang: (default DEFAULT_LANG). Widget templates need
     this because Pelican's render context doesn't carry the template-level
-    `page_lang` set."""
+    `page_lang` set. Markdown metadata is always text, so the flag reaches us
+    as the string 'false' from a file or the bool False from the path dict;
+    both spellings mean the same, exactly as base.html reads them."""
     meta = getattr(content_object, "metadata", None) or {}
-    if meta.get("translate") is False:
+    if str(meta.get("translate")).strip().lower() == "false":
         return "en"
     lang = (getattr(content_object, "lang", "") or "").lower()
     return lang or (settings.get("DEFAULT_LANG", "cs") if settings else "cs")

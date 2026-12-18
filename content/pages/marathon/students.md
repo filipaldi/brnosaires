@@ -4,6 +4,7 @@ date: 2026-06-09T10:59:00+00:00
 slug: marathon-students
 description: €30 full pass for full-time students, PhD candidates, and dancers under 26. Brnos Aires Tango Marathon, Brno, 15 – 17 Oct 2027.
 author: Filip Paldia
+translate: false
 ---
 
 # €30.

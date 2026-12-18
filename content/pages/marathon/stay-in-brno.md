@@ -4,6 +4,7 @@ date: 2025-10-14T14:26:00+00:00
 slug: marathon-stay-in-brno
 description: Where to stay for the marathon. Hotels, Airbnb, or tango friends hosting. Centre or tram 9 route, you're set.
 author: Filip Paldia
+translate: false
 ---
 
 # Stay in Brno

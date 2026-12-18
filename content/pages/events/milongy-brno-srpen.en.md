@@ -4,7 +4,7 @@ date: 2026-01-17 18:00:00
 lang: en
 month: 8
 slug: milongy-brno-srpen
-description: "Milongas in Brno in August: Argentine tango dance dates — milongas, practicas and neolongas with venue and time."
+description: Milongas in Brno in August. Argentine tango dance dates — milongas, practicas and neolongas with venue and time.
 author: Filip Paldia
 preview_image: /images/milonga-hned-vedle.avif
 ---
