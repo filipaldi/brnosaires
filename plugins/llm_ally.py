@@ -25,6 +25,7 @@ from pelican import signals
 # during the same `article_generator_finalized` signal. Handlers fire in
 # PLUGINS order, so people_links must stay listed before llm_ally in
 # pelicanconf.py - the same rule i18n_fallback documents for widget_processor.
+import i18n_fallback
 import people_links
 import recurring_events
 import widget_processor
@@ -191,6 +192,20 @@ def _emit_curation_files(settings, env, context):
         _write(os.path.join(output_path, ".well-known", f"{basename}.txt"), text)
 
 
+def _real_translations(generator):
+    """Translations that come from a real `.en.md` file, not a fallback clone.
+
+    A clone carries the Czech body, so a mirror of it would be Czech text under
+    an English address. Its `source_path` is the Czech file, which does not end
+    in the English suffix.
+    """
+    return [
+        item for item in getattr(generator, "translations", None) or []
+        if (getattr(item, "source_path", "") or "").endswith(
+            i18n_fallback.EN_SUFFIX)
+    ]
+
+
 # ---------- hooks ----------
 
 def _on_articles(generator):
@@ -200,6 +215,8 @@ def _on_articles(generator):
     ctx["all_articles"] = list(generator.articles or [])
     _state["context"] = ctx
     for article in generator.articles:
+        _emit_mirror(article, generator.settings, generator)
+    for article in _real_translations(generator):
         _emit_mirror(article, generator.settings, generator)
 
 
@@ -217,6 +234,8 @@ def _on_pages(generator):
             "articles", _state["context"].get("all_articles", [])
         )
     for page in generator.pages:
+        _emit_mirror(page, generator.settings, generator)
+    for page in _real_translations(generator):
         _emit_mirror(page, generator.settings, generator)
 
 
