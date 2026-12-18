@@ -46,10 +46,14 @@ def front_matter_lines(path):
     return lines[1:end]
 
 
+from front_matter_quotes import strip_pair  # noqa: E402
+
+
 def field(path, name):
     for line in front_matter_lines(path):
         if line.startswith(f"{name}:"):
-            return line.split(":", 1)[1].strip()
+            # The page shows the value the CMS quoted without its quotes (#141).
+            return strip_pair(line.split(":", 1)[1].strip())
     return None
 
 
