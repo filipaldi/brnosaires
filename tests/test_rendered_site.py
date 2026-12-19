@@ -604,8 +604,10 @@ class Title(_Built):
         self.assertEqual(self.title_of("en/index.html"), "Brnos Aires")
 
     def test_no_title_repeats_the_site_name(self):
-        bad = [p for p, html in self.pages
-               if "Brnos Aires | Brnos Aires" in unescape(html)]
+        # A real title may end in the site name ("O lidech za Brnos Aires"),
+        # so only a title that is the site name plus the suffix is a double.
+        bad = [p for p, _ in self.pages
+               if self.title_of(p) == "Brnos Aires | Brnos Aires"]
         self.assertEqual(bad, [], f"doubled site name in: {bad[:5]}")
 
     def test_a_page_with_another_title_keeps_the_suffix(self):
