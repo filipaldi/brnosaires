@@ -29,7 +29,7 @@ Téma: editor v `/admin/` zvládne běžnou editaci bez znalosti repozitáře. V
 
 Téma: Google a LLM vidí web tak, jak ho píšeme. Větev: `release/0.2`, vystřižená z `main` 2026-12-19. Linka běží souběžně s linkou 0.1 (rozhodl Filip 2026-12-19). Po vydání linky 0.1 se `main` slije do `release/0.2`.
 
-- Issue #88: LLM mirror pokrývá jen českou polovinu webu (PR #144, cílí do `release/0.2`)
+- Issue #88: LLM mirror pokrývá jen českou polovinu webu (hotovo: PR #144, sloučeno do `release/0.2` 2026-12-19)
 - Issue #83: zdvojený titulek homepage v Googlu (blocked, čeká na samostatné slovo ke startu)
 
 ## Co čeká bez linky
