@@ -50,8 +50,7 @@ Víkend je ochutnávka. Pokud tě tango chytí za srdce (a my doufáme, že ano)
 
 ## Praktické informace
 
-**Rozvrh:** sobota a neděle 13:00–17:15, každý den 3 lekce po 75 min
-BONUS: V neděli po poslední lekci (17:30 - 18:45) bude společná tančírna, kam se přidají i naši pravidelní kurzisté a absolventi předchozích workshopů. 
+**Rozvrh:** sobota a neděle 10:00–14:15, každý den 3 lekce po 75 min
 
 **Cena:** jedna lekce 290 Kč, celý víkend (6 lekcí) 1 560 Kč
 
