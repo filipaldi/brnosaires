@@ -7,7 +7,7 @@
 {% set _cat_known = (STRINGS.get(page_lang, STRINGS['cs']).get(_cat_key) is not none) or (STRINGS['cs'].get(_cat_key) is not none) %}
 {% set _cat_label = (_cat_key | t(page_lang)) if _cat_known else (category.name | capitalize) %}
 
-{% block title %}{{ _cat_label }} | {{ SITENAME }}{% endblock %}
+{% block title %}{{ _cat_label }}{% if _cat_label != SITENAME %} | {{ SITENAME }}{% endif %}{% endblock %}
 
 {% block content %}
 <div class="group--main-container">

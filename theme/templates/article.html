@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ article.title }} | {{ SITENAME }}{% endblock %}
+{% block title %}{{ article.title }}{% if article.title != SITENAME %} | {{ SITENAME }}{% endif %}{% endblock %}
 
 {% block head %}{% endblock %}
 

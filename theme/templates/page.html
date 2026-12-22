@@ -16,7 +16,7 @@
   {% endif %}
 {% endif %}
 
-{% block title %}{{ month_title if month_num else page.title }} | {{ SITENAME }}{% endblock %}
+{% block title %}{% set _t = month_title if month_num else page.title %}{{ _t }}{% if _t != SITENAME %} | {{ SITENAME }}{% endif %}{% endblock %}
 
 {% block head %}
 {# A month with no events yet is a thin page — keep it crawlable (follow) but out of the index until an event lands. #}
