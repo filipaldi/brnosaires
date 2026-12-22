@@ -4,7 +4,7 @@ date: 2026-01-17 18:00:00
 lang: en
 month: 12
 slug: milongy-brno-prosinec
-description: "Milongas in Brno in December: Argentine tango dance dates — milongas, practicas and neolongas with venue and time."
+description: Milongas in Brno in December. Argentine tango dance dates — milongas, practicas and neolongas with venue and time.
 author: Filip Paldia
 preview_image: /images/milonga-hned-vedle.avif
 ---

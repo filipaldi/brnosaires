@@ -462,6 +462,13 @@ EXTRA_PATH_METADATA = {
     # in three content folders, all flagged here. See docs/EDITING.md.
     "pages/marathon": {"section": "marathon", "translate": False},
     "events/2026-marathon": {"translate": False},
+    # The homepage's `url:` override is empty, and the CMS cannot write an
+    # empty optional field back (omit_empty_optional_fields drops it), so a
+    # CMS round-trip would delete the line and move the page to `index/`.
+    # The override lives here instead; content/pages/index.md carries no
+    # `url:` of its own. Front matter still wins over this dict, so a
+    # hand-written `url:` in a file would take precedence.
+    "pages/index.md": {"url": ""},
     "extra/admin/index.html": {"path": "admin/index.html"},
     "extra/admin/config.yml": {"path": "admin/config.yml"},
     "extra/marathon/llms.txt": {"path": "marathon/llms.txt"},

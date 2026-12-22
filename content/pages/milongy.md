@@ -1,5 +1,5 @@
 ---
-title: Milongy v Brně: termíny tančíren 2026 - Tango Brno
+title: Milongy v Brně. Termíny tančíren 2026 - Tango Brno
 date: 2026-01-17 18:00:00
 slug: tango-milongy-brno
 description: Milongy v Brně na nejbližší období. Pravidelné i jednorázové tančírny argentinského tanga, termíny a místa na jednom místě.

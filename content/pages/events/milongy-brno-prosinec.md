@@ -3,7 +3,7 @@ title: Milongy v Brně v prosinci — termíny tančíren - Tango Brno
 date: 2026-01-17 18:00:00
 month: 12
 slug: milongy-brno-prosinec
-description: "Milongy v Brně v prosinci: termíny tančíren argentinského tanga, milongy, praktiky a neolongy s místem a časem."
+description: Milongy v Brně v prosinci. Termíny tančíren argentinského tanga, milongy, praktiky a neolongy s místem a časem.
 author: Filip Paldia
 preview_image: /images/milonga-hned-vedle.avif
 ---
