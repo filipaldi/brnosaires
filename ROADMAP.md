@@ -18,19 +18,18 @@ Opravu #68 (vizuální chyby patičky a homepage) přinesl PR #142. Otevře se n
 
 ## Aktuální linka — Editor bez zrád
 
-Téma: editor v `/admin/` zvládne běžnou editaci bez znalosti repozitáře. Větev: `release/0.1`, vystřižená z `main`. Linka se uzavře, až přistane #74. Issue #80 je blocked a jeho přesun do jiné linky navrhne PM zvlášť.
+Téma: editor v `/admin/` zvládne běžnou editaci bez znalosti repozitáře. Větev: `release/0.1`, vystřižená z `main`. Linka se uzavřela 2026-12-22, když přistál #74. Obsah je hotový a čeká na vydání.
 
-- Issue #74: Sveltia neumí editovat pages, jen čtyři kolekce
+- Issue #74: Sveltia neumí editovat pages, jen čtyři kolekce (hotovo, PR #140)
 - Issue #64: hlavička se dá tiše rozbít a projeví se to až v CMS (hotovo, PR #139)
-- Issue #141: titulky a popisy s dvojtečkou se na webu vykreslují s uvozovkami (Sveltia zapíše hodnotu do uvozovek, Pelican je neodstraní)
-- Issue #80: tělo článku je jen raw text, obrázky a styl se nevkládají (blocked, čeká na pojmenovanou skutečnost)
+- Issue #141: titulky a popisy s dvojtečkou se na webu vykreslují s uvozovkami (Sveltia zapíše hodnotu do uvozovek, Pelican je neodstraní; hotovo, PR #146)
 
 ## Další linka — Viditelnost ve vyhledávačích a pro AI
 
 Téma: Google a LLM vidí web tak, jak ho píšeme. Větev: `release/0.2`, vystřižená z `main` 2026-12-19. Linka běží souběžně s linkou 0.1 (rozhodl Filip 2026-12-19). Po vydání linky 0.1 se `main` slije do `release/0.2`.
 
 - Issue #88: LLM mirror pokrývá jen českou polovinu webu (hotovo: PR #144, sloučeno do `release/0.2` 2026-12-19)
-- Issue #83: zdvojený titulek homepage v Googlu (blocked, čeká na samostatné slovo ke startu)
+- Issue #83: zdvojený titulek homepage v Googlu (hotovo, PR #149)
 
 ## Co čeká bez linky
 
@@ -38,9 +37,10 @@ Téma: Google a LLM vidí web tak, jak ho píšeme. Větev: `release/0.2`, vyst�
 
 - Issue #40 + PR #82 (draft): Mastodon a ActivityPub, čeká na účet na instanci
 - Issue #106: maratón, kam posílat fotky od účastníků
+- Issue #80: tělo článku je jen raw text, obrázky a styl se nevkládají. Přesunuto z linky 0.1. Linku dostane, až Filip udělá ruční test v živém editoru a rozhodne o vlastních komponentách editoru.
 - Issue #32: migrace CSS na Tailwind (odložené)
 - Issue #114: vzor z generátoru na pozadí stránek (bez skóre, netříděné)
 
 ## Generátor (vlastní repozitář)
 
-Generátor grafiky vydává samostatně ve [filipaldi/brnosaires-generator](https://github.com/filipaldi/brnosaires-generator). Otevřený PR #28 (Schedule Poster místo Programme plagátu) tam čeká na slovo. Produktem webu se dotýká přes issue #114.
+Generátor grafiky vydává samostatně ve [filipaldi/brnosaires-generator](https://github.com/filipaldi/brnosaires-generator). Vydání 0.1.0 (Schedule Poster) tam čeká na slovo. Produktem webu se dotýká přes issue #114.
