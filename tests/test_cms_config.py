@@ -210,10 +210,11 @@ class Slug(unittest.TestCase):
         self.assertEqual(bad, [], f"slug is not the last field: {bad}")
 
     def test_the_slug_field_is_still_declared_where_it_was(self):
-        # Undeclared means erased on save. Both event collections carry files
-        # with a hand-written slug, so both have to keep declaring it.
-        self.assertEqual(len(list(field_blocks("slug"))), 1,
-                         "the collection stopped declaring slug; its files would lose theirs")
+        # Undeclared means erased on save. The events and pages collections
+        # both carry files with a hand-written slug (178 and 70 of them), so
+        # both have to keep declaring it.
+        self.assertEqual(len(list(field_blocks("slug"))), 2,
+                         "a collection stopped declaring slug; its files would lose theirs")
 
     def test_a_new_entry_gets_its_url_from_a_template(self):
         # Without one the filename is the bare title, and two milongas of the
@@ -563,3 +564,223 @@ class People(unittest.TestCase):
             match = re.match(r"^(\s*)-\s*\{.*\}\s*$", line)
             owner = len(match.group(1)) if match else None
         self.assertEqual(bad, [], f"lines hanging under a one-line field: {bad}")
+
+
+class Pages(unittest.TestCase):
+    """`content/pages/` joins the CMS after its round-trip test (#74).
+
+    Sixty-seven files carry 232 widget tags, so the body stays raw and the
+    form has to declare every key the files already use: Sveltia writes only
+    declared fields, so a missing one (`month:`, `series:`, `save_as:`) is
+    erased from a file the first time it is saved. Sveltia folder
+    collections are not recursive by default, which once hid thirty-six
+    events after a merge; the pages collection therefore nests one level
+    deep, and the marathon sub-site opts out through `translate: false` in
+    the front matter, the same flag the events collection relies on.
+    """
+
+    ROOT = os.path.join(REPO_ROOT, "content", "pages")
+
+    def collection_lines(self):
+        """The `pages` collection's own lines: header to the next top-level
+        collection, or end of file."""
+        all_lines = lines()
+        start = None
+        end = len(all_lines)
+        for index, line in enumerate(all_lines):
+            match = re.match(r"^  - name: (\S+)\s*$", line)
+            if not match:
+                continue
+            if match.group(1) == "pages":
+                start = index
+                continue
+            if start is not None:
+                end = index
+                break
+        self.assertIsNotNone(start, "no `pages` collection in the CMS config")
+        return all_lines[start:end]
+
+    def field_names(self):
+        """Field names declared on the pages collection, in order."""
+        names = []
+        for line in self.collection_lines():
+            match = re.match(r"^      - \{?\s*name: ([\w-]+)", line)
+            if match:
+                names.append(match.group(1))
+        return names
+
+    def front_matter_keys(self):
+        """Every front-matter key the pages files themselves use, marathon
+        excepted (it is not part of the collection)."""
+        keys = set()
+        for folder, _dirs, files in os.walk(self.ROOT):
+            for name in sorted(files):
+                if not name.endswith(".md"):
+                    continue
+                path = os.path.join(folder, name)
+                if f"{os.sep}marathon{os.sep}" in path:
+                    continue
+                with open(path, encoding="utf-8") as handle:
+                    file_lines = handle.read().split("\n")
+                if not file_lines or file_lines[0].strip() != "---":
+                    continue
+                for line in file_lines[1:]:
+                    if line.strip() == "---":
+                        break
+                    match = re.match(r"^([A-Za-z_][\w-]*):", line)
+                    if match:
+                        keys.add(match.group(1))
+        return keys
+
+    def test_the_collection_exists_exactly_once(self):
+        names = [match.group(1) for match in
+                 (re.match(r"^  - name: (\S+)\s*$", line) for line in lines())
+                 if match]
+        self.assertEqual(names.count("pages"), 1,
+                         f"the config declares `pages` {names.count('pages')} times: {names}")
+
+    def test_it_points_at_content_pages(self):
+        folders = [line.strip() for line in self.collection_lines()
+                   if re.match(r"^    folder:\s*", line)]
+        self.assertEqual(folders, ["folder: content/pages"],
+                         f"the pages collection does not point at content/pages: {folders}")
+
+    def field_block(self, name):
+        """Lines of the `- name: <name>` block among the pages collection's
+        own fields, or None."""
+        block_lines = self.collection_lines()
+        start_re = re.compile(rf"^(\s*)-\s*\{{?\s*name:\s*{re.escape(name)}\b")
+        for index, line in enumerate(block_lines):
+            match = start_re.match(line)
+            if not match:
+                continue
+            indent = len(match.group(1))
+            block = [line]
+            for following in block_lines[index + 1:]:
+                if following.strip() and (len(following) - len(following.lstrip())) <= indent:
+                    break
+                block.append(following)
+            return block
+        return None
+
+    def test_the_body_is_raw(self):
+        # 232 widget tags live in these bodies. Rich text is a Markdown
+        # round-trip and rewrites them; raw mode does not touch the bytes.
+        block = self.field_block("body")
+        self.assertIsNotNone(block, "no body field on the pages collection")
+        text = "\n".join(block)
+        self.assertIn("widget: markdown", text, "the body is not a markdown field")
+        self.assertIn("modes: [raw]", text, "the body is not raw; widget tags would be rewritten")
+
+    def test_translations_pair_up(self):
+        # Thirty-one `.en.md` twins sit next to the Czech files. Without
+        # collection-level i18n they are separate entries, and saving one
+        # would break the slug pairing Pelican links translations by.
+        self.assertTrue(any(re.match(r"^    i18n: true\s*$", line)
+                            for line in self.collection_lines()),
+                        "the pages collection is not bilingual")
+
+    def test_folders_stay_folders(self):
+        # `subfolders: true` makes every subfolder an entry that needs an
+        # index file. Our pages are regular files with their own names, at
+        # one or two segments below content/pages.
+        self.assertIn("subfolders: false", "\n".join(self.collection_lines()),
+                      "the collection treats folders as entries")
+
+    def test_every_page_sits_within_the_nested_depth(self):
+        # A file deeper than `nested.depth` is silently invisible in the CMS:
+        # no error, no listing. Everything under content/pages (marathon
+        # excepted) must stay within reach.
+        depth = None
+        for line in self.collection_lines():
+            match = re.match(r"^      depth: (\d+)\s*$", line)
+            if match:
+                depth = int(match.group(1))
+        if depth is None:
+            self.fail("the collection declares no nested depth")
+        bad = []
+        for folder, _dirs, files in os.walk(self.ROOT):
+            for name in sorted(files):
+                if not name.endswith(".md"):
+                    continue
+                path = os.path.join(folder, name)
+                if f"{os.sep}marathon{os.sep}" in path:
+                    continue
+                relative = os.path.relpath(path, self.ROOT)
+                if len(relative.split(os.sep)) > depth:
+                    bad.append(relative)
+        self.assertEqual(bad, [], f"pages the CMS cannot list: {bad[:6]}")
+
+    def test_the_form_covers_every_key_the_files_use(self):
+        declared = set(self.field_names()) | {"body"}
+        missing = self.front_matter_keys() - declared
+        self.assertEqual(missing, set(),
+                         f"fields Sveltia would strip on first save: {sorted(missing)}")
+
+    def test_marathon_is_not_editable(self):
+        # The exclusion is carried by the files' own flag plus the filter,
+        # not by the config comment alone. Sveltia sees only the front
+        # matter, so every marathon file has to declare the flag itself.
+        marathon = os.path.join(self.ROOT, "marathon")
+        unflagged = []
+        for folder, _dirs, files in os.walk(marathon):
+            for name in sorted(files):
+                if not name.endswith(".md"):
+                    continue
+                with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                    if "translate: false" not in handle.read():
+                        unflagged.append(name)
+        self.assertEqual(unflagged, [],
+                         f"marathon files without `translate: false`: {unflagged}")
+        filters = [line.strip() for line in self.collection_lines()
+                   if re.match(r"^    filter:\s*", line)]
+        self.assertEqual(filters, ["filter: { field: translate, value: null }"],
+                         f"the pages collection does not filter on translate: {filters}")
+        offered = [line.strip() for line in lines()
+                   if re.match(r"^    (folder|path):\s*", line) and "marathon" in line]
+        self.assertEqual(offered, [],
+                         f"a collection offers marathon files directly: {offered}")
+
+
+class SveltiaPin(unittest.TestCase):
+    """The pages collection needs `nested.subfolders` (#74).
+
+    Sveltia 0.208.x and older answer "Nested collections are not yet
+    supported" and list only the files in the root folder. 0.209.0 is the
+    first build whose dist code reads `nested.subfolders`.
+    """
+
+    MINIMUM = (0, 209, 0)
+    ADMIN_PAGE = os.path.join(REPO_ROOT, "content", "extra", "admin", "index.html")
+
+    def pinned_version(self):
+        with open(self.ADMIN_PAGE, encoding="utf-8") as handle:
+            match = re.search(r"@sveltia/cms@(\d+)\.(\d+)\.(\d+)/dist/", handle.read())
+        self.assertIsNotNone(match, "the admin page pins no Sveltia version")
+        return tuple(int(part) for part in match.groups())
+
+    def test_the_pin_supports_nested_collections(self):
+        self.assertGreaterEqual(
+            self.pinned_version(), self.MINIMUM,
+            "the pinned Sveltia ignores `nested`; the pages collection would list root files only")
+
+
+class PagesFrontMatterOrder(unittest.TestCase):
+    """Sveltia writes keys in the declared field order. A page whose keys
+    are in another order shows a diff on the first save with no edit, and
+    a save of a Czech page rewrites its English twin the same way."""
+
+    def test_the_index_twin_keys_follow_the_field_order(self):
+        declared = Pages().field_names()
+        path = os.path.join(REPO_ROOT, "content", "pages", "index.en.md")
+        with open(path, encoding="utf-8") as handle:
+            file_lines = handle.read().split("\n")
+        keys = []
+        for line in file_lines[1:]:
+            if line.strip() == "---":
+                break
+            match = re.match(r"^([A-Za-z_][\w-]*):", line)
+            if match:
+                keys.append(match.group(1))
+        expected = sorted(keys, key=declared.index)
+        self.assertEqual(keys, expected, "index.en.md keys are not in the declared field order")

@@ -11,7 +11,12 @@
    `_is_marathon` (below) is a separate, purely *layout* signal — which nav and
    <body data-section> to use. Don't conflate it with the language test. #}
 {% set _obj = article if article is defined else page if page is defined else none %}
-{% set _no_translate = (_obj is not none and _obj.metadata is defined and _obj.metadata.get('translate') is sameas false) %}
+{# The flag arrives as a real `False` from EXTRA_PATH_METADATA or as the
+   string "false" from a file's own front matter — Markdown metadata is
+   always text. Both spellings mean the same thing (see the comment above),
+   so both have to work here. #}
+{% set _translate_flag = _obj.metadata.get('translate') if (_obj is not none and _obj.metadata is defined) else none %}
+{% set _no_translate = (_translate_flag is sameas false) or (_translate_flag is string and _translate_flag | lower == 'false') %}
 {% set _is_marathon = (page is defined and (page.section == 'marathon' or 'marathon' in page.url)) or (article is defined and 'marathon' in article.url) %}
 {% set page_lang = 'en' if _no_translate else (_obj.lang if _obj else DEFAULT_LANG) %}
 {% set _og_locale = {'cs': 'cs_CZ', 'en': 'en_GB'}.get(page_lang, 'cs_CZ') %}
@@ -31,7 +36,14 @@
   {% set _desc = (article.description if article is defined and article.description
                   else article.summary if article is defined
                   else page.description if page is defined and page.description
-                  else _site_desc) | striptags | truncate(200) %}
+                  else _site_desc) %}
+  {# The Markdown reader keeps a YAML wrapper pair of quotes in the value (#64),
+     and the attribute below would close on it: the page would serve an empty
+     description. Strip one wrapper pair before printing. #}
+  {% if _desc|length > 1 and _desc[0] == _desc[-1] and _desc[0] in ['"', "'"] %}
+    {% set _desc = _desc[1:-1] %}
+  {% endif %}
+  {% set _desc = _desc | striptags | truncate(200) %}
   <meta name="description" content="{{ _desc }}">{# previously hardcoded sitewide — now per-page #}
   {# og:image / twitter:image read `og_image`, NOT `preview_image`. Link
      scrapers do not decode AVIF, so plugins/og_image.py derives a JPEG twin of

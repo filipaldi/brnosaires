@@ -1,10 +1,12 @@
+---
 title: Milongy v Brně v listopadu — termíny tančíren - Tango Brno
 date: 2026-01-17 18:00:00
 month: 11
 slug: milongy-brno-listopad
-description: Milongy v Brně v listopadu: termíny tančíren argentinského tanga, milongy, praktiky a neolongy s místem a časem.
+description: Milongy v Brně v listopadu. Termíny tančíren argentinského tanga, milongy, praktiky a neolongy s místem a časem.
 author: Filip Paldia
 preview_image: /images/milonga-hned-vedle.avif
+---
 
 Listopad zve dovnitř: dlouhé večery, teplé sály, hodně tanga. Níže najdeš všechny tančírny argentinského tanga v Brně a okolí na tenhle měsíc — milongy, praktiky i neolongy, s místem a časem. Partnera s sebou nepotřebuješ.
 

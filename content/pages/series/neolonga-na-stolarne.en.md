@@ -5,7 +5,7 @@ date: 2026-05-26 00:00:00
 lang: en
 series: neolonga-na-stolarne
 preview_image: /images/events/2026/neolonga.avif
-description: Neolongas in Brno: tango nuevo, neo tango and contemporary music at Stolárna. An irregularly regular series with classic tanda and cortina structure.
+description: Neolongas in Brno. Tango nuevo, neo tango and contemporary music at Stolárna. An irregularly regular series with classic tanda and cortina structure.
 author: Lenka Pláteníková
 ---
 
