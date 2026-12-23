@@ -1,0 +1,79 @@
+# A merge to main is a release: this tags the version that VERSION carries
+# and publishes the section of CHANGELOG.md for that version, with no manual step.
+# The site has no Python package, so the version lives in the VERSION file.
+# The editor in /admin/ also pushes to main. Such a push does not move VERSION,
+# so the run stops at the "already released" step.
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # a manual rerun after a failed run
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # only this repo releases; a fork never does
+    if: github.repository == 'filipaldi/brnosaires'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: read the version from VERSION
+        id: version
+        run: |
+          version=$(tr -d '[:space:]' < VERSION)
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "VERSION holds '$version', not X.Y.Z"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: a merge that does not move the version is a no-op
+        id: released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v${{ steps.version.outputs.version }}"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag already released"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: extract the notes of this version from CHANGELOG.md
+        if: steps.released.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python3 - <<'EOF'
+          import os
+          import sys
+
+          version = os.environ["VERSION"]
+          heading = "## " + version + " "
+          lines = open("CHANGELOG.md", encoding="utf-8").read().splitlines()
+          start = next((i for i, l in enumerate(lines) if l.startswith(heading)), None)
+          if start is None:
+              sys.exit("CHANGELOG.md has no '%s' section: the version moved without release notes" % heading.strip())
+          end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+          # trim blank lines at the edges only; interior blank lines stay
+          notes = "\n".join(lines[start + 1:end]).strip("\n")
+          if not notes.strip():
+              sys.exit("the '%s' section of CHANGELOG.md is empty: nothing to release" % heading.strip())
+          open("notes.md", "w", encoding="utf-8").write(notes + "\n")
+          EOF
+
+      - name: tag and release
+        if: steps.released.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${{ steps.version.outputs.version }}
+          # the tag is created here too, pinned to the commit main was pushed to
+          gh release create "v$version" \
+            --target "$GITHUB_SHA" \
+            --title "brnosaires.com $version" \
+            --notes-file notes.md \
+            --latest
