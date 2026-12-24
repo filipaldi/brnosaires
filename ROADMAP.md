@@ -1,6 +1,6 @@
 # ROADMAP.md — release lines
 
-Plan confirmed by Filip: 2026-12-18
+Plan confirmed by Filip: 2026-12-24
 
 > Vydání jdou po linkách. Každé vydání má jednu tému; issue, které do témy nepatří, jde do další linky. PR cílí do release větve své linky, nikdy do `main`. Vlastní soubor product manager a každá změna jde přes PR.
 >
@@ -30,6 +30,7 @@ Téma: Google a LLM vidí web tak, jak ho píšeme. Větev: `release/0.2`, vyst�
 
 - Issue #88: LLM mirror pokrývá jen českou polovinu webu (hotovo: PR #144, sloučeno do `release/0.2` 2026-12-19)
 - Issue #83: zdvojený titulek homepage v Googlu (hotovo, PR #149)
+- Issue #152: automat na vydání může vydat dvakrát naráz nebo z jiné větve než `main`. Oprava mimo téma, zařazená do linky, aby vydání 0.2 už běželo na opraveném automatu (rozhodl Filip 2026-12-24). Začne, až se `main` s vydáním 0.1.0 slije do `release/0.2`, protože `release.yml` přichází s PR #153.
 
 ## Co čeká bez linky
 
