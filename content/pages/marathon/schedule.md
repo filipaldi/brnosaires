@@ -4,6 +4,7 @@ date: 2025-10-14T12:25:00+00:00
 slug: marathon-schedule
 description: Marathon schedule. 24 hours of dancing, civilised hours, food and rest at the venue. Your feet might complain, your heart won't.
 author: Filip Paldia
+translate: false
 ---
 
 # Healthy Schedule

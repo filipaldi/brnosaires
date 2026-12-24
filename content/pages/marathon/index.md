@@ -4,6 +4,7 @@ date: 2026-06-09T10:59:00+00:00
 slug: marathon
 description: Brnos Aires | Healthy and Cosy Tango Marathon of South Moravia (CZ) 15 – 17 Oct 2027 
 author: Filip Paldia
+translate: false
 ---
 
 # Brnos<br>Aires

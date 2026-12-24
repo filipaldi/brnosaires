@@ -6,9 +6,10 @@ gap between those two readings is a file that builds perfectly and is invisible
 or uneditable in the editor — and nothing says so. Three separate shapes of that
 bug turned up in one week, so they get a test each.
 
-Scope is the four folders the CMS declares as collections. Content outside them
-(navigation, the monthly milonga pages) is Pelican-only and deliberately not
-covered.
+Scope is the five folders the CMS declares as collections, subfolders included.
+`content/pages` brings in the monthly milonga pages, the glossary, the series
+hubs and the marathon sub-site with them. Content outside the five folders
+(navigation) is Pelican-only and deliberately not covered.
 """
 import os
 import re
@@ -22,7 +23,7 @@ COLLECTION_FOLDERS = (
     "content/announcements",
     "content/curiosities",
     "content/people",
-    "content/pages/events",
+    "content/pages",
 )
 
 KEY_LINE = re.compile(r"^([A-Za-z_][\w-]*): ?(.*)$")
