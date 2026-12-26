@@ -14,6 +14,7 @@ instructor_slugs:
     - filip-paldia
     - lenka-platenikova
 entry: 1560 Kč/celý kurz
+event-url: https://www.sportimea.com/enrollment/31280
 category: event
 date: 2026-12-22 13:40:00
 author: Lenka Pláteníková
