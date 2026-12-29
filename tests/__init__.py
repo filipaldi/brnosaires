@@ -52,8 +52,11 @@ BUILD_CLOCK = "2026-08-01 12:00:00"
 _BUILD = {}
 
 
-def build_site():
+def build_site(overrides=()):
     """Build the real site with publishconf.py into a private directory.
+
+    `overrides` is a tuple of Pelican `SETTING=VALUE` strings (VALUE in JSON
+    notation). Each different tuple gets its own build.
 
     Private, not the repo's `output/`: that one is whatever the last manual
     build left behind, and anything else running in the tree can be halfway
@@ -66,8 +69,8 @@ def build_site():
     import tempfile
     import unittest
 
-    if "path" in _BUILD:
-        return _BUILD["path"]
+    if overrides in _BUILD:
+        return _BUILD[overrides]["path"]
     try:
         import pelican  # noqa: F401
     except ImportError:
@@ -76,21 +79,23 @@ def build_site():
     destination = tempfile.mkdtemp(prefix="brnosaires-build-")
     environment = dict(os.environ, PYTHONPATH=REPO_ROOT,
                        BRNOSAIRES_NOW=BUILD_CLOCK)
+    command = [sys.executable, "-m", "pelican", "content",
+               "-s", "publishconf.py", "-o", destination]
+    if overrides:
+        command += ["-e", *overrides]
     result = subprocess.run(
-        [sys.executable, "-m", "pelican", "content",
-         "-s", "publishconf.py", "-o", destination],
-        cwd=REPO_ROOT, env=environment, capture_output=True, text=True)
+        command, cwd=REPO_ROOT, env=environment, capture_output=True, text=True)
     if result.returncode != 0:
         raise AssertionError("pelican build failed:\n"
                              + result.stdout[-4000:] + result.stderr[-4000:])
-    _BUILD["path"] = destination
-    _BUILD["log"] = result.stdout + result.stderr
+    _BUILD[overrides] = {"path": destination,
+                         "log": result.stdout + result.stderr}
     return destination
 
 
 def build_log():
     build_site()
-    return _BUILD["log"]
+    return _BUILD[()]["log"]
 
 
 def content_events():

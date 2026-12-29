@@ -29,6 +29,8 @@ import people_links
 import recurring_events
 import widget_processor
 
+import marathon_registration
+
 
 _FRONTMATTER_RE = re.compile(r"\A---\s*\n.*?\n---\s*\n", re.DOTALL)
 _PELICAN_HEADER_RE = re.compile(r"\A([A-Za-z][A-Za-z0-9_-]*:\s.*\n)+\n", re.MULTILINE)
@@ -159,7 +161,8 @@ def _emit_mirror(content_obj, settings, generator):
     if not raw:
         return
 
-    body = _strip_metadata_header(raw)
+    body = marathon_registration.apply_switch(
+        _strip_metadata_header(raw), settings)
     context = generator.context.copy()
     context["all_articles"] = generator.context.get("articles", [])
     body = widget_processor.render_widgets_in_text(body, generator.env, context)

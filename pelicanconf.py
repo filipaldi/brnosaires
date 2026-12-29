@@ -32,6 +32,12 @@ STATIC_PATHS = [
 # hands it to one when they have it.
 NOSTR_PROFILE_URL = (
     "https://njump.me/npub1uc7rqy465lww559qvlur976cuvlggtrmqpv70rynuavq5z0kmmss68hpzm")
+
+# The marathon registration: the nav chips, the quick-links chip, the line in
+# marathon/llms.txt and the text on the students page. False hides all of them,
+# True shows all of them. See plugins/marathon_registration.py.
+MARATHON_REGISTRATION = False
+
 THEME_STATIC_PATHS = ["static"]
 
 THEME = "theme"
@@ -437,7 +443,7 @@ PLUGIN_PATHS = ["plugins"]
 # czech_typography comes after title_as_h1 — the h1 it injects from `title:`
 # is body HTML too. Before llm_ally, whose mirrors read the source files and
 # keep plain spaces.
-PLUGINS = ["colocated_images", "feed_one_language", "calendarium", "recurring_events", "article_filter", "widget_processor", "i18n_fallback", "people_links", "title_as_h1", "czech_typography", "og_image", "nav_from_docs", "pelican.plugins.sitemap", "llm_ally"]
+PLUGINS = ["colocated_images", "feed_one_language", "calendarium", "recurring_events", "article_filter", "widget_processor", "i18n_fallback", "people_links", "front_matter_quotes", "marathon_registration", "title_as_h1", "czech_typography", "og_image", "nav_from_docs", "pelican.plugins.sitemap", "llm_ally"]
 
 SITEMAP = {
     "format": "xml",
@@ -462,6 +468,13 @@ EXTRA_PATH_METADATA = {
     # in three content folders, all flagged here. See docs/EDITING.md.
     "pages/marathon": {"section": "marathon", "translate": False},
     "events/2026-marathon": {"translate": False},
+    # The homepage's `url:` override is empty, and the CMS cannot write an
+    # empty optional field back (omit_empty_optional_fields drops it), so a
+    # CMS round-trip would delete the line and move the page to `index/`.
+    # The override lives here instead; content/pages/index.md carries no
+    # `url:` of its own. Front matter still wins over this dict, so a
+    # hand-written `url:` in a file would take precedence.
+    "pages/index.md": {"url": ""},
     "extra/admin/index.html": {"path": "admin/index.html"},
     "extra/admin/config.yml": {"path": "admin/config.yml"},
     "extra/marathon/llms.txt": {"path": "marathon/llms.txt"},

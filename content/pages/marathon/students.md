@@ -4,6 +4,7 @@ date: 2026-06-09T10:59:00+00:00
 slug: marathon-students
 description: €30 full pass for full-time students, PhD candidates, and dancers under 26. Brnos Aires Tango Marathon, Brno, 15 – 17 Oct 2027.
 author: Filip Paldia
+translate: false
 ---
 
 # €30.
@@ -14,7 +15,11 @@ If you're a full-time student, a PhD candidate, or you're under 26 — the full 
 
 Not a side door. Not a watered-down ticket. The same floor, the same DJs, the same room as everyone else.
 
+<!-- registration -->
+
 [Register](/marathon/) — pick the student option in the form.
+
+<!-- /registration -->
 
 
 ### Who it's for
@@ -25,7 +30,11 @@ Not a side door. Not a watered-down ticket. The same floor, the same DJs, the sa
 - PhD candidate
 - Under 26
 
+<!-- registration -->
+
 You declare it in the registration form. That's it.
+
+<!-- /registration -->
 
 
 ### What €30 actually gets you
@@ -94,11 +103,15 @@ If that's you — welcome. If you started last month, come to one of our regular
 [Our regular milongas](/tango-milongy-brno/)
 
 
+<!-- registration -->
+
 ### How to register
 
 Go to the [main registration](/marathon/) and select the student / young dancer option. We ask a couple of details in the form — that's the whole process.
 
 Couples can register together; if one of you qualifies and the other doesn't, the form handles it.
+
+<!-- /registration -->
 
 
 ### We're looking forward to your embrace.

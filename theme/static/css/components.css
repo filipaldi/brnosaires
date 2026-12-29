@@ -100,7 +100,7 @@
   --card-heading-size: var(--text-l);
 
   --card-font-size: var(--text-s);
-  --card-line-height: var(--size-s);
+  --card-line-height: var(--size-m);
   --card-margin: var(--size-s);
   --card-inner-margin: var(--size-2xs);
   --card-min-width: var(--size-4xl);
@@ -519,10 +519,19 @@ input[type="checkbox"]:checked + span {
 }
 
 .site-footer h2 {
+  font-family: var(--font-base);
   font-size: var(--text-m);
   line-height: var(--size-l);
   color: var(--color-neutral-4);
   margin-bottom: var(--size-xs);
+}
+
+/* The brand column has no visible h2 (only a visually-hidden one, out of
+   flow), so it starts higher than the five columns that do. Match their
+   h2 box: line-height + margin-bottom. The hidden h2 is still the first
+   child, so .stack-s adds a --size-s gap above the logo. Subtract it. */
+.site-footer__brand {
+  padding-top: calc(var(--size-l) + var(--size-xs) - var(--size-s));
 }
 
 .site-footer__groups {

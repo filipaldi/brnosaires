@@ -17,7 +17,8 @@ absolute URL or a page slug. Optional positional fields:
   - `icon` (4th column): an emoji or short token shown by templates that
     render an icon view of the item (the phone quick-link stack). The
     special value `cta` marks the item as the call-to-action variant
-    (rendered as a wide text chip instead of an icon).
+    (rendered as a wide text chip instead of an icon). In marathon.md this
+    is the registration link: MARATHON_REGISTRATION = False drops it.
 Slugs are resolved against generator.pages; for the English main nav, if
 the page has an `en` translation (the /en/ fallback synthesized by
 i18n_fallback), the link points at the translation's URL so the nav stays
@@ -117,6 +118,9 @@ def build_nav_items(generator):
 
     # Marathon nav: English-only sub-site, single flat list (no per-lang dict).
     marathon_raw = _parse_nav_file(os.path.join(path, "marathon.md"))
+    if not settings.get("MARATHON_REGISTRATION"):
+        # The `cta` item is the registration link.
+        marathon_raw = [item for item in marathon_raw if item["icon"] != "cta"]
     marathon_nav = _resolve_items(marathon_raw, pages_by_slug, lang=DEFAULT_LANG)
 
     generator.context["nav_items"] = {

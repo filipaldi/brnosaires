@@ -4,6 +4,7 @@ date: 2025-10-14T12:26:00+00:00
 slug: marathon-getting-to-brno
 description: How to get to Brno. Flights, trains and buses from Vienna, Prague and Bratislava. Easier than a good ocho.
 author: Filip Paldia
+translate: false
 ---
 
 # Getting to&nbsp;Brno

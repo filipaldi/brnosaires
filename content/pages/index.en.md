@@ -1,13 +1,13 @@
 ---
+lang: en
 title: Brnos Aires
 date: 2026-01-17 18:00:00
-lang: en
-slug: index
 save_as: en/index.html
 url: en/
 description: Argentine tango in Brno, kept current and clear. The calendar of milongas, classes and workshops, all in one place.
 author: Filip Paldia
 preview_image: /images/milonga-hned-vedle.avif
+slug: index
 ---
 
 # Brnos Aires

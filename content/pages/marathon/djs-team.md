@@ -4,6 +4,7 @@ date: 2025-10-14T12:24:00+00:00
 slug: marathon-djs-team
 description: Marathon DJs. Handpicked friends who read the room and keep your feet moving. They know when you need that vals.
 author: Filip Paldia
+translate: false
 ---
 
 # Our DJs

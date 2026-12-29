@@ -1,5 +1,5 @@
 ---
-title: Brno tango calendar 2026: milongas, praktikas, classes - Tango Brno
+title: Brno tango calendar 2026. Milongas, praktikas, classes - Tango Brno
 date: 2026-01-17 18:00:00
 lang: en
 slug: tango-kalendar-brno

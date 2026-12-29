@@ -5,6 +5,7 @@ slug: marathon-venue
 description: Marathon venue. 200 m² wooden floor, space for cabeceo, on-site restaurant. Stylish hall, tango atmosphere.
 author: Filip Paldia
 preview_image: /images/marathon-photos/venue-floor/marathon-venue-10.avif
+translate: false
 ---
 
 # Two hundred<br>square metres
