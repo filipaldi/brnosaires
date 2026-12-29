@@ -24,6 +24,12 @@ Klikněte na složku, ve které soubor pro daný typ obsahu leží. Editovat bud
 | Odkazy v navigaci (hlavička / patička) | [content/navigation/](../content/navigation/) |
 | Obrázky | [content/images/](../content/images/) |
 
+## 🎟️ Registrace na marathon — skrýt a zobrazit
+
+Přepíná ji jeden řádek v [pelicanconf.py](../pelicanconf.py): `MARATHON_REGISTRATION = False` registraci skryje, `True` ji zobrazí. Platí pro navigaci, rychlé odkazy, stránku Students i `marathon/llms.txt`. Adresa formuláře zůstává v [content/navigation/marathon.md](../content/navigation/marathon.md).
+
+Text, který bez formuláře nedává smysl, patří mezi řádky `<!-- registration -->` a `<!-- /registration -->`. Kolem obou řádků nechte v Markdownu prázdný řádek.
+
 ## 🖼️ Obrázky — nahrajte cokoli
 
 Nahrajte obrázek v tom formátu, který máte (`.jpg` z mobilu, `.png` ze screenshotu, `.heic` z iPhonu). Do `preview_image:` napište přesně tu příponu, kterou nahráváte.
