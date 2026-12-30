@@ -1,12 +1,14 @@
 name: Tests
 
-# Manual only. No push and no pull_request trigger: a runner per commit is the
-# cost the owner ruled out. deploy.yml runs this same suite before it builds,
-# so the scheduled build is gated either way, and locally it is one command:
+# Internal work runs nothing on GitHub. This workflow starts only for a pull
+# request into main, which is a public release. It has no manual trigger.
+# For all other work, run the suite locally:
 #   python -m unittest discover -s tests -t .
-# Standard library `unittest`, no test-runner dependency.
+# The suite uses the standard library `unittest`, not a separate test runner.
+# tests/test_workflow_triggers.py fails if a workflow breaks this rule.
 on:
-  workflow_dispatch:
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
