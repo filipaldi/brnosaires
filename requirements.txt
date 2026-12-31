@@ -12,6 +12,9 @@ pelican-sitemap==1.2.2
 notion-client==3.1.0
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.2
+# Jen pro testy: tests/test_workflow_triggers.py jím čte spouštěče
+# v .github/workflows/. Build webu ho nepoužívá.
+pyyaml==6.0.5
 requests==2.33.1
 pytz==2026.3.post1
 unidecode==1.4.0

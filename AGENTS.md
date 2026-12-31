@@ -67,8 +67,18 @@ See [docs/local-testing.md](docs/local-testing.md) for port-41234 rationale, fir
 ### Tests
 
 ```bash
-python -m unittest discover -s tests -t .       # what CI runs
+python -m unittest discover -s tests -t .       # the full suite
 ```
+
+Test and build internal work locally. Internal work is all work except a public
+release. A pull request into `release/X.Y` is internal work.
+
+- Do not start a GitHub run for internal work, and do not wait for one. A missing GitHub check is not an error.
+- Record each local run in a comment on the pull request. Give the command, the full head commit, the result and the system (for example `linux-arm64`).
+- Do not claim a result for a system that you did not use.
+
+GitHub runs the same suite in two cases only: for a pull request into `main`
+(`tests.yml`), and in the site build from `main` (`deploy.yml`).
 
 The build has one source of "now", `NOW` in `pelicanconf.py`, and it decides
 which events count as upcoming. `BRNOSAIRES_NOW=YYYY-MM-DD` pins it:
