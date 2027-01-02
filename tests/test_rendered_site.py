@@ -438,8 +438,9 @@ class MarathonNavSourceCarriesStudents(unittest.TestCase):
     """content/navigation/marathon.md is the single source of the marathon
     sub-site nav (read by plugins/nav_from_docs.py). Issue #107: a Students
     line, pointing at the existing marathon-students page, has to land
-    exactly once, unhighlighted, immediately before Registration — without
-    disturbing any of the other eight lines already there. Every one of
+    exactly once, unhighlighted, after the other pages — without disturbing
+    any of them. Registration is optional: the owner hides it by commenting
+    its line out, and when shown it comes last. Every one of
     those is a property of the *file*, so it is cheaper and more precise to
     check here than after a full Pelican build.
     """
@@ -448,15 +449,11 @@ class MarathonNavSourceCarriesStudents(unittest.TestCase):
 
     SLUG = "marathon-students"
     LABEL = "Students"
-    NAV_LINES_AFTER = 9
-    STUDENTS_INDEX = 7
-    REGISTRATION_INDEX = 8
 
-    # The 8 labels the nav carries today, in order, with Students filtered
-    # out — i.e. what must still be there, unmoved, once Students lands.
-    EXISTING_LABELS_IN_ORDER = [
+    # The page links, in order. Registration may follow them or be hidden.
+    PAGE_LABELS_IN_ORDER = [
         "Home", "DJs", "Venue", "Gallery", "Schedule", "Travel", "City",
-        "Registration",
+        "Students",
     ]
 
     @classmethod
@@ -477,12 +474,6 @@ class MarathonNavSourceCarriesStudents(unittest.TestCase):
             f"{len(matches)}: {self.fields}")
         return matches[0]
 
-    def test_the_file_has_nine_non_empty_lines(self):
-        self.assertEqual(
-            len(self.fields), self.NAV_LINES_AFTER,
-            f"expected {self.NAV_LINES_AFTER} nav lines, found "
-            f"{len(self.fields)}: {self.labels}")
-
     def test_marathon_students_is_declared_exactly_once(self):
         count = self.targets.count(self.SLUG)
         self.assertEqual(
@@ -501,29 +492,10 @@ class MarathonNavSourceCarriesStudents(unittest.TestCase):
             len(line), 2,
             f"expected exactly 2 fields (label, target), got {line}")
 
-    def test_it_stands_immediately_before_registration(self):
-        self.assertIn(self.LABEL, self.labels,
-                      f"no {self.LABEL} line in the nav yet: {self.labels}")
-        self.assertIn("Registration", self.labels, self.labels)
-        students_at = self.labels.index(self.LABEL)
-        registration_at = self.labels.index("Registration")
-        self.assertEqual(
-            students_at, self.STUDENTS_INDEX,
-            f"Students at index {students_at}, expected "
-            f"{self.STUDENTS_INDEX}: {self.labels}")
-        self.assertEqual(
-            registration_at, self.REGISTRATION_INDEX,
-            f"Registration at index {registration_at}, expected "
-            f"{self.REGISTRATION_INDEX}: {self.labels}")
-        self.assertEqual(
-            registration_at, students_at + 1,
-            f"Students and Registration are not adjacent: {self.labels}")
-
-    def test_the_other_eight_labels_and_their_order_are_unchanged(self):
-        self.assertIn(self.LABEL, self.labels,
-                      f"no {self.LABEL} line in the nav yet: {self.labels}")
-        others = [label for label in self.labels if label != self.LABEL]
-        self.assertEqual(others, self.EXISTING_LABELS_IN_ORDER)
+    def test_pages_keep_their_order_and_registration_if_shown_is_last(self):
+        self.assertIn(self.labels, (
+            self.PAGE_LABELS_IN_ORDER,
+            self.PAGE_LABELS_IN_ORDER + ["Registration"]))
 
 
 # The 8 marathon pages that must each carry the Students nav chip — the

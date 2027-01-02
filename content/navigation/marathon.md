@@ -6,4 +6,5 @@ Schedule, marathon-schedule
 Travel, marathon-getting-to-brno
 City, marathon-stay-in-brno
 Students, marathon-students
-Registration, https://form.jotform.com/262975230194360, primary, cta
+# Registration is hidden. Delete the leading "# " on the next line to show it again.
+# Registration, https://form.jotform.com/262975230194360, primary, cta
