@@ -14,8 +14,6 @@ If you're a full-time student, a PhD candidate, or you're under 26 — the full 
 
 Not a side door. Not a watered-down ticket. The same floor, the same DJs, the same room as everyone else.
 
-[Register](/marathon/) — pick the student option in the form.
-
 
 ### Who it's for
 
@@ -24,8 +22,6 @@ Not a side door. Not a watered-down ticket. The same floor, the same DJs, the sa
 - Full-time student (bachelor, master, exchange — any field, any age)
 - PhD candidate
 - Under 26
-
-You declare it in the registration form. That's it.
 
 
 ### What €30 actually gets you
@@ -92,13 +88,6 @@ This is a marathon, not a beginner event. We expect dancers who've been social-d
 If that's you — welcome. If you started last month, come to one of our regular Saturday milongas first and we'll see you next year.
 
 [Our regular milongas](/tango-milongy-brno/)
-
-
-### How to register
-
-Go to the [main registration](/marathon/) and select the student / young dancer option. We ask a couple of details in the form — that's the whole process.
-
-Couples can register together; if one of you qualifies and the other doesn't, the form handles it.
 
 
 ### We're looking forward to your embrace.
